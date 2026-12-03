@@ -1,6 +1,18 @@
 import { assert, assertEquals } from "@std/assert";
 import { createSlicerServer } from "../server.ts";
-import { snippetNameFor, snippetValue } from "../src/snippets.ts";
+import { McpApp } from "@mcpview/server";
+import {
+  registerSlicerSnippets,
+  snippetNameFor,
+  snippetValue,
+} from "../src/snippets.ts";
+import type { SlicerTool } from "../src/tools/types.ts";
+import {
+  type DeclaredView,
+  declaredViews,
+  SLICER_DEFAULT_WIDGET,
+  SLICER_WIDGETS,
+} from "../src/widgets.ts";
 
 const PROTOCOL = "2026-07-28";
 
@@ -80,4 +92,90 @@ Deno.test("snippetValue unwraps the tool envelope to the measurement", () => {
   );
   assertEquals(snippetValue(measurement), measurement);
   assertEquals(snippetValue(null), null);
+});
+
+Deno.test("run_snippet declares every widget able to render its result", async () => {
+  const measurement = { print_time_s: 120, filament_mass_g: 3.2 };
+  const app = new McpApp({
+    name: "views-test",
+    version: "0.0.0",
+    transport: "stateless",
+    logger: () => {},
+  });
+  const fake: SlicerTool = {
+    name: "prusaslicer_fake",
+    description: "fake",
+    category: "estimation",
+    inputSchema: { type: "object", properties: {} },
+    outputSchema: { type: "object" },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    handler: () => ({ content: [], structuredContent: measurement }),
+  };
+  registerSlicerSnippets(
+    app,
+    [fake],
+    SLICER_DEFAULT_WIDGET.uri,
+    declaredViews(),
+  );
+  const handler = await app.getFetchHandler();
+  const response = await handler(
+    new Request("http://127.0.0.1/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": PROTOCOL,
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "run_snippet",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "run_snippet",
+          arguments: { name: "fake", input: {} },
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": PROTOCOL,
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      }),
+    }),
+  );
+  const result = (await response.json()).result as {
+    structuredContent: { value: unknown };
+    _meta: Record<string, unknown>;
+  };
+  // the domain value, not a tool envelope
+  assertEquals(result.structuredContent.value, measurement);
+  const views = result._meta["io.mcpview/views"] as DeclaredView[];
+  assertEquals(views, declaredViews());
+  assertEquals(views.map((v) => v.name), SLICER_WIDGETS.map((w) => w.key));
+  assert(views.length >= 1 && views.length <= 16);
+  for (const view of views) {
+    assert(/^[a-z0-9][a-z0-9-]{0,63}$/.test(view.name), view.name);
+    assert(view.title.length <= 120);
+    assertEquals(view.supportedWidths.length, 3);
+    assertEquals(
+      view.resourceUri,
+      SLICER_WIDGETS.find((w) => w.key === view.name)?.uri,
+    );
+  }
+  assertEquals(
+    (result._meta.ui as { resourceUri: string }).resourceUri,
+    SLICER_DEFAULT_WIDGET.uri,
+  );
+});
+
+Deno.test("declaredViews only advertises registered widgets", () => {
+  assertEquals(declaredViews([]), []);
+  assertEquals(declaredViews(["slicing-profile"]).map((v) => v.name), [
+    "slicing-profile",
+  ]);
 });

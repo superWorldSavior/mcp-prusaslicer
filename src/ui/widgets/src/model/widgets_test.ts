@@ -99,11 +99,19 @@ Deno.test("estimate: one stat per size, 2 then 3 then 4 numbers", () => {
   assertEquals(md.subtitle, "cube_20mm.stl · layer 0.2 mm");
   assertEquals(md.provenance, []);
   const lg = projectEstimate(run, "lg");
-  assertEquals(lg.hero.detail, "1,190 s · silent mode 21m 3s");
+  assertEquals(lg.hero.detail, "1,190 s");
   assertEquals(lg.readings.map((r) => r.id), ["length", "volume", "mass"]);
   assertEquals(lg.provenance.map((f) => f.id), ["engine", "gcode", "stl", "profile"]);
-  assertEquals(lg.notChecked.length, 3);
-  assertEquals(lg.overrides, "");
+  // stat purity: headline plus at most three numbers, nothing else stacked under it
+  assertEquals(Object.keys(lg).sort(), [
+    "hero",
+    "provenance",
+    "readings",
+    "size",
+    "subtitle",
+    "title",
+  ]);
+  assert(lg.readings.length <= 3);
 });
 
 Deno.test("estimate without density: mass is never invented", () => {
@@ -118,7 +126,6 @@ Deno.test("estimate without density: mass is never invented", () => {
   const mass = lg.readings.find((r) => r.id === "mass");
   assertEquals(mass?.value, "n/a");
   assertEquals(mass?.detail, "no filament density in the profile");
-  assertEquals(lg.overrides, "layer height 0.15 mm · infill 20 %");
   assertEquals(lg.hero.value, "3h 52m 30s");
   assertEquals(lg.hero.detail, "13,950 s");
 });

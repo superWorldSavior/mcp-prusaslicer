@@ -3,6 +3,8 @@ import { SLICER_WIDGETS, type SlicerWidgetSpec } from "../../widgets.ts";
 
 const here = dirname(fromFileUrl(import.meta.url));
 const DIST = join(here, "..", "dist");
+/** Committed lockfile: the bundle resolves exactly the audited dependency graph. */
+export const WIDGETS_LOCK = join(here, "deno.lock");
 
 /** Where the committed single-file HTML of one widget lives (`src/ui/dist/<key>/index.html`). */
 export function versionedWidgetPath(widget: SlicerWidgetSpec): string {
@@ -24,6 +26,8 @@ export async function buildWidget(
         "bundle",
         "--config",
         join(here, "deno.json"),
+        `--lock=${WIDGETS_LOCK}`,
+        "--frozen",
         "--check",
         "--platform=browser",
         "--minify",

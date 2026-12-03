@@ -4,8 +4,10 @@
  * One reading: how long the part prints and how much filament it takes. Per size:
  * - `sm`: print time and one consumption number (mass, else filament length).
  * - `md`: print time and two consumption numbers (length, then mass, else volume).
- * - `lg`: print time (with seconds and silent mode), length, volume and mass, the overrides,
- *   the provenance and the aspects the tool did not check.
+ * - `lg`: print time (with seconds), length, volume and mass, and a provenance footer.
+ *
+ * A stat shows a headline and at most three numbers: no overrides, no gate or check list (the
+ * overrides are marked in the slicing-profile table).
  *
  * @module
  */
@@ -37,11 +39,7 @@ export interface EstimateView {
   /** Consumption numbers, at most three. */
   readonly readings: readonly ReadingView[];
   /** Only at `lg`. */
-  readonly overrides: string;
-  /** Only at `lg`. */
   readonly provenance: readonly FactView[];
-  /** Only at `lg`. */
-  readonly notChecked: readonly string[];
 }
 
 function hero(run: SliceRun, size: WidgetSize): ReadingView {
@@ -50,9 +48,6 @@ function hero(run: SliceRun, size: WidgetSize): ReadingView {
   const details: string[] = [];
   if (size !== "sm" && run.printTimeS !== undefined) {
     details.push(`${formatNumber(run.printTimeS)} s`);
-  }
-  if (size === "lg" && run.printTimeSilent !== undefined) {
-    details.push(`silent mode ${run.printTimeSilent}`);
   }
   return {
     id: "print-time",
@@ -91,21 +86,6 @@ function mass(run: SliceRun): ReadingView {
   };
 }
 
-function overridesText(run: SliceRun): string {
-  const { layerHeightMm, infillPercent, filamentDensityGcm3 } = run.overrides;
-  const parts: string[] = [];
-  if (layerHeightMm !== undefined) {
-    parts.push(`layer height ${formatNumber(layerHeightMm)} mm`);
-  }
-  if (infillPercent !== undefined) {
-    parts.push(`infill ${formatNumber(infillPercent)} %`);
-  }
-  if (filamentDensityGcm3 !== undefined) {
-    parts.push(`density ${formatNumber(filamentDensityGcm3)} g/cm³`);
-  }
-  return parts.join(" · ");
-}
-
 function subtitle(run: SliceRun, size: WidgetSize): string {
   const part = run.stl === undefined ? "FFF slice" : baseName(run.stl.sourcePath);
   if (size === "sm") return part;
@@ -128,7 +108,6 @@ export function projectEstimate(run: SliceRun, size: WidgetSize): EstimateView {
     subtitle: subtitle(run, size),
     hero: hero(run, size),
     readings,
-    overrides: lg ? overridesText(run) : "",
     provenance: lg
       ? [
         ...(run.engine === undefined
@@ -139,6 +118,5 @@ export function projectEstimate(run: SliceRun, size: WidgetSize): EstimateView {
         ...artifactFact("profile", "Profile", run.profile),
       ]
       : [],
-    notChecked: lg ? run.notChecked : [],
   };
 }

@@ -85,22 +85,6 @@ body {
   grid-template-columns: repeat(var(--slicer-columns, 1), minmax(0, 1fr));
 }
 
-.slicer-overrides {
-  margin: 0;
-  color: var(--mcp-view-text-secondary);
-  font-size: var(--mcp-view-size-meta, 12px);
-}
-
-.slicer-not-checked {
-  color: var(--mcp-view-muted);
-  font-size: var(--mcp-view-size-micro, 11px);
-}
-
-.slicer-not-checked ul {
-  margin: 6px 0 0;
-  padding-left: 1.2em;
-}
-
 /* Table */
 .slicer-cell {
   font-family: var(--mcp-view-font-mono);
@@ -116,4 +100,16 @@ body {
   border-top: 1px solid var(--mcp-view-border-soft);
   font-size: var(--mcp-view-size-micro, 11px);
   overflow-wrap: anywhere;
+}
+
+.slicer-provenance p {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--mcp-view-muted);
+}
+
+.slicer-provenance code {
+  color: var(--mcp-view-text-secondary);
+  font-family: var(--mcp-view-font-mono);
 }

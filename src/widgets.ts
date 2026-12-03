@@ -70,3 +70,36 @@ export const SLICER_DEFAULT_WIDGET = PRINT_ESTIMATE_WIDGET;
 export function slicerWidgetByKey(key: string): SlicerWidgetSpec | undefined {
   return SLICER_WIDGETS.find((widget) => widget.key === key);
 }
+
+/** One entry of `_meta["io.mcpview/views"]`: a widget able to render a snippet result. */
+export interface DeclaredView {
+  /** Widget key; matches `^[a-z0-9][a-z0-9-]{0,63}$`. */
+  readonly name: string;
+  readonly resourceUri: string;
+  /** At most 120 characters. */
+  readonly title: string;
+  readonly supportedWidths: readonly number[];
+}
+
+/** `_meta` key under which a snippet result lists the widgets able to render it. */
+export const DECLARED_VIEWS_META_KEY = "io.mcpview/views";
+
+/**
+ * The views to declare on a snippet result, derived from the catalog so that URIs and widths
+ * have one source of truth. `registeredKeys` restricts the list to widgets whose HTML is
+ * actually served (a widget that is not built must not be advertised).
+ */
+export function declaredViews(
+  registeredKeys?: readonly string[],
+): DeclaredView[] {
+  return SLICER_WIDGETS
+    .filter((widget) =>
+      registeredKeys === undefined || registeredKeys.includes(widget.key)
+    )
+    .map((widget) => ({
+      name: widget.key,
+      resourceUri: widget.uri,
+      title: widget.title.slice(0, 120),
+      supportedWidths: [...widget.supportedWidths],
+    }));
+}

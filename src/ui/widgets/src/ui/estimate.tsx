@@ -37,18 +37,7 @@ export function PrintEstimate({ data, context }: WidgetProps) {
                 }))}
               />
             </div>
-            {view.overrides && (
-              <p class="slicer-overrides">Overrides applied: {view.overrides}</p>
-            )}
             <ProvenanceFooter facts={view.provenance} />
-            {view.notChecked.length > 0 && (
-              <details class="slicer-not-checked">
-                <summary>Not checked ({view.notChecked.length})</summary>
-                <ul>
-                  {view.notChecked.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-              </details>
-            )}
           </>
         );
       }}

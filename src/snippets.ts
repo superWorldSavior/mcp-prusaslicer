@@ -12,6 +12,11 @@
 import { registerSnippetProvider } from "@mcpview/compose/code-mode";
 import type { McpApp } from "@mcpview/server";
 import type { SlicerTool } from "./tools/types.ts";
+import {
+  DECLARED_VIEWS_META_KEY,
+  type DeclaredView,
+  declaredViews,
+} from "./widgets.ts";
 
 const TOOL_PREFIX = "prusaslicer_";
 
@@ -44,11 +49,17 @@ export function snippetValue(result: unknown): unknown {
   return result;
 }
 
-/** Register `list_snippets` / `run_snippet` replaying each tool handler. */
+/**
+ * Register `list_snippets` / `run_snippet` replaying each tool handler. Every successful run
+ * declares in `_meta["io.mcpview/views"]` the widgets able to render its result, so a board
+ * can show one snippet result in several widgets (`api.panel(id, { view })`);
+ * `runResourceUri` stays the default widget.
+ */
 export function registerSlicerSnippets(
   app: McpApp,
   tools: readonly SlicerTool[],
   runResourceUri?: string,
+  views: readonly DeclaredView[] = declaredViews(),
 ): void {
   registerSnippetProvider(app, {
     ...(runResourceUri ? { runResourceUri } : {}),
@@ -69,6 +80,8 @@ export function registerSlicerSnippets(
             content: [{ type: "text", text: JSON.stringify(value) }],
             structuredContent: { value },
             _meta: {
+              ...(views.length > 0 ? { [DECLARED_VIEWS_META_KEY]: views } : {}),
+              ...(runResourceUri ? { ui: { resourceUri: runResourceUri } } : {}),
               "io.casys/provenance": "verified-solver",
               "io.casys/engine": "mcp-prusaslicer/prusa-slicer",
             },

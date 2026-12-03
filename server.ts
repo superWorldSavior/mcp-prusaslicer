@@ -6,7 +6,7 @@ import { SlicerToolsClient } from "./src/client.ts";
 import { registerSlicerSnippets } from "./src/snippets.ts";
 import { allTools } from "./src/tools/mod.ts";
 import { registerSlicerWidgets } from "./src/viewer.ts";
-import { SLICER_DEFAULT_WIDGET, SLICER_WIDGETS } from "./src/widgets.ts";
+import { declaredViews, SLICER_DEFAULT_WIDGET, SLICER_WIDGETS } from "./src/widgets.ts";
 
 const VERSION = "0.6.0";
 const DEFAULT_PORT = 3022;
@@ -64,6 +64,7 @@ export function createSlicerServer(
     app,
     allTools,
     hasDefaultWidget ? SLICER_DEFAULT_WIDGET.uri : undefined,
+    declaredViews(registeredWidgets),
   );
   return { app, registeredWidgets, hasDefaultWidget };
 }
