@@ -1,3 +1,7 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { isNotFound, type ProcessResult, runProcess } from "../platform.ts";
 /**
  * Bridge to the PrusaSlicer CLI.
  *
@@ -257,9 +261,9 @@ export async function sliceFff(options: SliceOptions): Promise<SliceResult> {
     );
   }
 
-  const workDir = await Deno.makeTempDir({ prefix: "slicer-run-" });
+  const workDir = await mkdtemp(join(tmpdir(), "slicer-run-"));
   const gcodeOut = `${workDir}/output.gcode`;
-  const cleanup = () => Deno.remove(workDir, { recursive: true }).catch(() => {});
+  const cleanup = () => rm(workDir, { recursive: true, force: true }).catch(() => {});
 
   // Build CLI override flags (applied on top of the profile).
   const overrideArgs: string[] = [];
@@ -274,9 +278,9 @@ export async function sliceFff(options: SliceOptions): Promise<SliceResult> {
   }
 
   try {
-    let child;
+    let result: ProcessResult | undefined;
     try {
-      child = new Deno.Command("prusa-slicer", {
+      result = await runProcess("prusa-slicer", {
         args: [
           "--load",
           options.profileIniPath,
@@ -286,25 +290,19 @@ export async function sliceFff(options: SliceOptions): Promise<SliceResult> {
           gcodeOut,
           options.stlPath,
         ],
-        stdout: "piped",
-        stderr: "piped",
-      }).spawn();
+        signal: AbortSignal.timeout(timeoutMs),
+      });
     } catch (e) {
-      if (e instanceof Deno.errors.NotFound) throw new SlicerNotFoundError();
-      throw e;
+      if (isNotFound(e)) throw new SlicerNotFoundError();
+      if (!(e instanceof Error && e.name === "AbortError")) throw e;
     }
 
-    const timer = setTimeout(() => {
-      try {
-        child.kill("SIGKILL");
-      } catch { /* already exited */ }
-    }, timeoutMs);
-    const { success, stdout, stderr } = await child.output();
-    clearTimeout(timer);
+    const log = result
+      ? new TextDecoder().decode(result.stdout) +
+        new TextDecoder().decode(result.stderr)
+      : "";
 
-    const log = new TextDecoder().decode(stdout) + new TextDecoder().decode(stderr);
-
-    if (!success) {
+    if (!result || result.code !== 0) {
       throw new SlicingError(
         `prusa-slicer failed (killed after ${timeoutMs}ms or slicing error): ` +
           log.slice(-800),
@@ -314,7 +312,7 @@ export async function sliceFff(options: SliceOptions): Promise<SliceResult> {
     // exit 0 does not guarantee the G-code file was written — verify.
     let gcodeBytes: Uint8Array;
     try {
-      gcodeBytes = await Deno.readFile(gcodeOut);
+      gcodeBytes = new Uint8Array(await readFile(gcodeOut));
     } catch {
       throw new SlicingError(
         "prusa-slicer reported success but wrote no G-code file. Log: " +

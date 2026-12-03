@@ -370,7 +370,9 @@ Deno.test(
       assertEquals(responses[1].id, 2);
       const names = (listed.tools as { name: string }[]).map((t) => t.name).sort();
       assertEquals(names, [
+        "list_snippets",
         "prusaslicer_estimate_fff",
+        "run_snippet",
       ]);
 
       const toolCall = responses[2];

@@ -7,6 +7,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+## 0.5.0 — 2026-12-03
+
+### Added
+
+- Level-2 Code Mode snippets (`list_snippets` / `run_snippet`) via `@mcpview/compose`:
+  each tool is replayable as a snippet (`estimate_fff`) running the same handler.
+- npm distribution: `deno task build:npm` (`scripts/build-node.sh`) bundles the server
+  for Node.js >= 20 into `dist-node/bin`.
+
+### Changed
+
+- Framework moved from `@casys/mcp-server@0.26.1` to `@mcpview/server@^0.30.2`.
+- Runtime-neutral source: `Deno.*` calls replaced by `node:*` modules
+  (`src/platform.ts`), so the same code runs under Deno and Node.
+- The Docker image and README examples still reference the published 0.4.0 image.
+
 ## 0.4.0 — 2026-08-28
 
 ### Added

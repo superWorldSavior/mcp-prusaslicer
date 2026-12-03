@@ -1,3 +1,15 @@
+import {
+  chmod,
+  copyFile,
+  mkdtemp,
+  open,
+  readFile,
+  rm,
+  stat as fsStat,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { isNotFound } from "../platform.ts";
 /**
  * Snapshot and attest input files before handing them to the slicer.
  *
@@ -53,19 +65,23 @@ async function readWindow(
   offset: number,
   maximumBytes: number,
 ): Promise<Uint8Array> {
-  const file = await Deno.open(path, { read: true });
+  const file = await open(path, "r");
   try {
-    await file.seek(offset, Deno.SeekMode.Start);
     const buffer = new Uint8Array(maximumBytes);
     let readBytes = 0;
     while (readBytes < buffer.length) {
-      const read = await file.read(buffer.subarray(readBytes));
-      if (read === null) break;
-      readBytes += read;
+      const { bytesRead } = await file.read(
+        buffer,
+        readBytes,
+        buffer.length - readBytes,
+        offset + readBytes,
+      );
+      if (bytesRead === 0) break;
+      readBytes += bytesRead;
     }
     return buffer.slice(0, readBytes);
   } finally {
-    file.close();
+    await file.close();
   }
 }
 
@@ -123,11 +139,11 @@ export async function assertAdmittedStlSource(
     );
   }
 
-  let stat: Deno.FileInfo;
+  let stat: Awaited<ReturnType<typeof fsStat>>;
   try {
-    stat = await Deno.stat(sourcePath);
+    stat = await fsStat(sourcePath);
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
+    if (isNotFound(error)) {
       throw new InputArtifactError(
         `[${toolName}] STL file not found: ${reportedPath}`,
       );
@@ -135,7 +151,7 @@ export async function assertAdmittedStlSource(
     throw error;
   }
 
-  if (!stat.isFile) {
+  if (!stat.isFile()) {
     throw new InputArtifactError(
       `[${toolName}] STL input must be a regular file: ${reportedPath}`,
     );
@@ -197,16 +213,16 @@ async function snapshotFile(
   // never become private artifacts and never reach the slicer process.
   await sourcePreflight?.();
 
-  const workDir = await Deno.makeTempDir({ prefix });
+  const workDir = await mkdtemp(join(tmpdir(), prefix));
   const snapshotPath = `${workDir}/input.${extension}`;
-  const cleanup = () => Deno.remove(workDir, { recursive: true }).catch(() => {});
+  const cleanup = () => rm(workDir, { recursive: true, force: true }).catch(() => {});
 
   try {
-    await Deno.copyFile(sourcePath, snapshotPath);
+    await copyFile(sourcePath, snapshotPath);
     // Revalidate the private copy itself. The source path may have changed
     // after its preflight; only the bytes that can reach the subprocess count.
     await snapshotPreflight?.(snapshotPath);
-    const fileBytes = await Deno.readFile(snapshotPath);
+    const fileBytes = new Uint8Array(await readFile(snapshotPath));
     if (fileBytes.length === 0) {
       throw new InputArtifactError(
         `[${toolName}] ${kind.toUpperCase()} input is empty: ${sourcePath}`,
@@ -221,7 +237,7 @@ async function snapshotFile(
       );
     }
     // Freeze the snapshot before any subprocess reads it.
-    await Deno.chmod(snapshotPath, 0o400);
+    await chmod(snapshotPath, 0o400);
     return {
       artifact: { path: snapshotPath, sourcePath, sha256, bytes: fileBytes.length },
       cleanup,
@@ -229,7 +245,7 @@ async function snapshotFile(
   } catch (error) {
     await cleanup();
     if (error instanceof InputArtifactError) throw error;
-    if (error instanceof Deno.errors.NotFound) {
+    if (isNotFound(error)) {
       throw new InputArtifactError(
         `[${toolName}] ${kind.toUpperCase()} file not found: ${sourcePath}`,
       );

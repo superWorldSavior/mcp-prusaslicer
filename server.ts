@@ -1,9 +1,12 @@
 /** MCP server for FDM slicing estimation over stateless HTTP or native stdio. */
 
-import { McpApp } from "@casys/mcp-server";
+import process from "node:process";
+import { McpApp } from "@mcpview/server";
 import { SlicerToolsClient } from "./src/client.ts";
+import { registerSlicerSnippets } from "./src/snippets.ts";
+import { allTools } from "./src/tools/mod.ts";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const DEFAULT_PORT = 3022;
 const DEFAULT_HOSTNAME = "127.0.0.1";
 
@@ -32,6 +35,7 @@ export function createSlicerServer(
       ((message) => console.error(`[mcp-prusaslicer] ${message}`)),
   });
   app.registerTools(client.toMCPFormat(), handlers);
+  registerSlicerSnippets(app, allTools);
   return { app };
 }
 
@@ -66,8 +70,8 @@ function nextOptionValue(args: string[], index: number): string | undefined {
 }
 
 export function parseCli(args: string[]): CliOptions {
-  const envPort = Deno.env.get("MCP_PORT");
-  const envHostname = Deno.env.get("MCP_HOSTNAME");
+  const envPort = process.env.MCP_PORT;
+  const envHostname = process.env.MCP_HOSTNAME;
   let port = envPort === undefined ? DEFAULT_PORT : parsePort(envPort, "MCP_PORT");
   let hostname = envHostname === undefined
     ? DEFAULT_HOSTNAME
@@ -129,7 +133,7 @@ export function parseCli(args: string[]): CliOptions {
 }
 
 if (import.meta.main) {
-  const cli = parseCli(Deno.args);
+  const cli = parseCli(process.argv.slice(2));
   const { app } = createSlicerServer();
   if (cli.transport === "stdio") {
     await app.start();
