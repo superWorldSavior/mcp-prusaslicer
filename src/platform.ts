@@ -26,28 +26,54 @@ export interface RunProcessOptions {
   readonly signal?: AbortSignal;
 }
 
-/** Spawn `command`, feed optional stdin, and collect stdout/stderr until exit. */
+/** Spawn `command`, feed optional stdin, and collect stdout/stderr until exit.
+ *
+ * On abort the child gets `SIGKILL`, and the promise rejects only once the
+ * process has closed, so callers never clean up a work dir under a live child.
+ */
 export function runProcess(
   command: string,
   options: RunProcessOptions = {},
 ): Promise<ProcessResult> {
   return new Promise((resolve, reject) => {
+    const signal = options.signal;
+    if (signal?.aborted) {
+      reject(abortError(signal));
+      return;
+    }
     const child = spawn(command, [...(options.args ?? [])], {
       stdio: ["pipe", "pipe", "pipe"],
       ...(options.env ? { env: { ...options.env } } : {}),
-      ...(options.signal ? { signal: options.signal } : {}),
     });
     const stdout: Uint8Array[] = [];
     const stderr: Uint8Array[] = [];
+    let spawnError: unknown;
+    const onAbort = () => child.kill("SIGKILL");
+    signal?.addEventListener("abort", onAbort, { once: true });
     child.stdout.on("data", (chunk: Uint8Array) => stdout.push(chunk));
     child.stderr.on("data", (chunk: Uint8Array) => stderr.push(chunk));
-    child.once("error", reject);
+    child.once("error", (error) => {
+      spawnError ??= error;
+    });
     child.once("close", (code: number | null) => {
-      resolve({ code: code ?? 1, stdout: concat(stdout), stderr: concat(stderr) });
+      signal?.removeEventListener("abort", onAbort);
+      if (spawnError !== undefined) reject(spawnError);
+      else if (signal?.aborted) reject(abortError(signal));
+      else resolve({ code: code ?? 1, stdout: concat(stdout), stderr: concat(stderr) });
     });
     child.stdin.on("error", () => {/* child exited before reading stdin */});
     child.stdin.end(options.stdin ?? "");
   });
+}
+
+function abortError(signal: AbortSignal): Error {
+  const error = new Error(
+    signal.reason instanceof Error
+      ? signal.reason.message
+      : "The operation was aborted.",
+  );
+  error.name = "AbortError";
+  return error;
 }
 
 function concat(chunks: readonly Uint8Array[]): Uint8Array {

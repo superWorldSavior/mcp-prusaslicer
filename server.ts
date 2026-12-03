@@ -6,7 +6,7 @@ import { SlicerToolsClient } from "./src/client.ts";
 import { registerSlicerSnippets } from "./src/snippets.ts";
 import { allTools } from "./src/tools/mod.ts";
 
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 const DEFAULT_PORT = 3022;
 const DEFAULT_HOSTNAME = "127.0.0.1";
 

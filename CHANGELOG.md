@@ -7,6 +7,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+## 0.5.1 — 2026-12-03
+
+### Fixed
+
+- Slicer timeout restores the 0.4.0 guarantee: the child gets `SIGKILL` and the
+  work dir is removed only after the process has exited.
+
 ## 0.5.0 — 2026-12-03
 
 ### Added
