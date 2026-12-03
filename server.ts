@@ -5,8 +5,9 @@ import { McpApp } from "@mcpview/server";
 import { SlicerToolsClient } from "./src/client.ts";
 import { registerSlicerSnippets } from "./src/snippets.ts";
 import { allTools } from "./src/tools/mod.ts";
+import { registerResultsViewer, RESULTS_VIEWER_URI } from "./src/viewer.ts";
 
-const VERSION = "0.5.1";
+const VERSION = "0.6.0";
 const DEFAULT_PORT = 3022;
 const DEFAULT_HOSTNAME = "127.0.0.1";
 
@@ -19,6 +20,7 @@ export function createSlicerServer(
 ): { app: McpApp } {
   const client = new SlicerToolsClient();
   const handlers = client.buildHandlersMap();
+  const tools = client.toMCPFormat();
 
   const app = new McpApp({
     name: "mcp-prusaslicer",
@@ -34,7 +36,18 @@ export function createSlicerServer(
     logger: options.logger ??
       ((message) => console.error(`[mcp-prusaslicer] ${message}`)),
   });
-  app.registerTools(client.toMCPFormat(), handlers);
+  const hasResultsViewer = registerResultsViewer(app, import.meta.url).registered
+    .includes("results-viewer");
+  if (hasResultsViewer) {
+    for (const tool of tools) {
+      (tool as { _meta?: unknown })._meta = { ui: { resourceUri: RESULTS_VIEWER_URI } };
+    }
+  } else {
+    console.error(
+      "[mcp-prusaslicer] Results viewer is not built; run `deno task build:ui`.",
+    );
+  }
+  app.registerTools(tools, handlers);
   registerSlicerSnippets(app, allTools);
   return { app };
 }

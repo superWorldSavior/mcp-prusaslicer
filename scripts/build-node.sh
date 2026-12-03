@@ -25,6 +25,8 @@ SERVER_RANGE="$(dep_range '@mcpview/server')"
 COMPOSE_RANGE="$(dep_range '@mcpview/compose')"
 # Runtime files resolved at run time through import.meta.url, relative to bin/.
 ASSETS=(${NODE_ASSETS:-})
+# Built results viewer: @mcpview/server resolves ./ui-dist/<viewer>/index.html
+ASSETS+=("src/ui/dist/results-viewer/index.html:ui-dist/results-viewer/index.html")
 if [[ -f src/runtime/run_fmi2.py ]]; then ASSETS+=("src/runtime/run_fmi2.py:runtime/run_fmi2.py"); fi
 
 echo "[build-node] $PKG_NAME@$VERSION (server $SERVER_RANGE, compose $COMPOSE_RANGE)"

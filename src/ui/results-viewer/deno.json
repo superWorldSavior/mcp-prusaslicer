@@ -1,0 +1,28 @@
+{
+  "minimumDependencyAge": {
+    "age": "P1D",
+    "exclude": [
+      "jsr:@mcpview/components",
+      "jsr:@mcpview/view",
+      "jsr:@mcpview/contracts"
+    ]
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "lib": ["deno.ns", "deno.window", "dom", "dom.iterable", "esnext"]
+  },
+  "imports": {
+    "@mcpview/components": "jsr:@mcpview/components@^0.16.0",
+    "@mcpview/components/preact": "jsr:@mcpview/components@^0.16.0/preact",
+    "@mcpview/components/preact/components": "jsr:@mcpview/components@^0.16.0/preact/components",
+    "@mcpview/components/fonts": "jsr:@mcpview/components@^0.16.0/fonts",
+    "@std/path": "jsr:@std/path@^1.1.0",
+    "preact": "npm:preact@^10.28.3",
+    "preact/jsx-runtime": "npm:preact@^10.28.3/jsx-runtime"
+  },
+  "tasks": {
+    "build": "deno run -A build.ts",
+    "check:bundle": "deno run -A check-bundle.ts"
+  }
+}
