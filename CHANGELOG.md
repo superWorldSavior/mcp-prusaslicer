@@ -9,14 +9,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## 0.6.0 — 2026-12-03
 
+### Fixed
+
+- `run_snippet` now returns the measurement itself as `structuredContent.value`, not the
+  tool's `{ content, structuredContent }` envelope, and opens the results viewer like
+  the tool does.
+
 ### Added
 
 - Quick results viewer (MCP App, `ui://mcp-prusaslicer/results-viewer`) built on
-  `@mcpview/components`: headline cards (print time, filament length, volume, mass),
-  a table of the remaining scalar values, pass/fail chips when a result carries
-  verdict fields, literal provenance (engine, hashes, artifacts) and the not-checked
-  list. Empty and error results are handled. `prusaslicer_estimate_fff` links to it
-  through `_meta.ui.resourceUri`; the committed bundle lives in
+  `@mcpview/components`: headline cards (print time, filament length, volume, mass), a
+  table of the remaining scalar values, pass/fail chips when a result carries verdict
+  fields, literal provenance (engine, hashes, artifacts) and the not-checked list. Empty
+  and error results are handled. `prusaslicer_estimate_fff` links to it through
+  `_meta.ui.resourceUri`; the committed bundle lives in
   `src/ui/dist/results-viewer/index.html` (`deno task build:ui`,
   `deno task check:ui:bundle`) and ships in the JSR package and the npm bundle
   (`ui-dist/`).

@@ -48,7 +48,11 @@ export function createSlicerServer(
     );
   }
   app.registerTools(tools, handlers);
-  registerSlicerSnippets(app, allTools);
+  registerSlicerSnippets(
+    app,
+    allTools,
+    hasResultsViewer ? RESULTS_VIEWER_URI : undefined,
+  );
   return { app };
 }
 

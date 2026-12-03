@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { createSlicerServer } from "../server.ts";
-import { snippetNameFor } from "../src/snippets.ts";
+import { snippetNameFor, snippetValue } from "../src/snippets.ts";
 
 const PROTOCOL = "2026-07-28";
 
@@ -70,4 +70,14 @@ Deno.test("run_snippet rejects a missing STL before invoking PrusaSlicer", async
     },
   });
   assertEquals(result.isError, true);
+});
+
+Deno.test("snippetValue unwraps the tool envelope to the measurement", () => {
+  const measurement = { print_time_s: 120, filament_mass_g: 3.2 };
+  assertEquals(
+    snippetValue({ content: "x", structuredContent: measurement }),
+    measurement,
+  );
+  assertEquals(snippetValue(measurement), measurement);
+  assertEquals(snippetValue(null), null);
 });

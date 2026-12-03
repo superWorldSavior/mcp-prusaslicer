@@ -30,12 +30,28 @@ function failure(code: string, message: string): Record<string, unknown> {
   };
 }
 
+/**
+ * Tool handlers return an MCP envelope (`{ content, structuredContent }`);
+ * a snippet must return the measurement itself, so unwrap the envelope.
+ */
+export function snippetValue(result: unknown): unknown {
+  if (
+    result !== null && typeof result === "object" &&
+    "structuredContent" in result
+  ) {
+    return (result as { structuredContent: unknown }).structuredContent;
+  }
+  return result;
+}
+
 /** Register `list_snippets` / `run_snippet` replaying each tool handler. */
 export function registerSlicerSnippets(
   app: McpApp,
   tools: readonly SlicerTool[],
+  runResourceUri?: string,
 ): void {
   registerSnippetProvider(app, {
+    ...(runResourceUri ? { runResourceUri } : {}),
     runAnnotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -48,7 +64,7 @@ export function registerSlicerSnippets(
       inputSchema: tool.inputSchema,
       async run(input: Record<string, unknown>) {
         try {
-          const value = await tool.handler(input);
+          const value = snippetValue(await tool.handler(input));
           return {
             content: [{ type: "text", text: JSON.stringify(value) }],
             structuredContent: { value },
