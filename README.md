@@ -17,6 +17,32 @@ This is a slicing estimate, not printer telemetry or a price quote. It complemen
 and [`mcp-calculix`](https://github.com/superWorldSavior/mcp-calculix), which performs
 FEA.
 
+## Widgets
+
+Results are shown as small, individual MCP App widgets, one reading each, never a
+dashboard. Each widget is its own `ui://mcp-prusaslicer/<widget>` resource and adapts to
+the width its host grants (a Compose board snaps its resize handle between
+`supportedWidths`; a standalone host gets the widest).
+
+| Widget (`ui://mcp-prusaslicer/…`) | Kind  | Shows                                                          | `supportedWidths` |
+| --------------------------------- | ----- | -------------------------------------------------------------- | ----------------- |
+| `print-estimate`                  | stat  | Print time with 1 to 3 filament numbers (mass, length, volume) | 280, 380, 520     |
+| `slicing-profile`                 | table | Effective slicing parameters read back from the G-code         | 320, 440, 640     |
+
+Smallest width: the essential (print time and one number; 4 parameters). Middle: the
+usual reading (8 parameters, units, override markers). Largest: the full detail of that
+one thing (silent-mode time, overrides, not-checked list; all 14 parameters with their
+PrusaSlicer key) with a provenance footer (engine, G-code, STL, profile and config
+SHA-256). `prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` by
+default; a board selects the other widget for the same result by resource URI. Mass is
+shown only when the slicer reported it. `SLICER_WIDGETS` (exported from `mod.ts`) lists
+URIs, kinds and `supportedWidths` for a board to read:
+
+```ts
+import { SLICER_WIDGETS } from "jsr:@casys/mcp-prusaslicer";
+// { resourceUri: widget.uri, supportedWidths: widget.supportedWidths }
+```
+
 ## Current release 0.4.0
 
 The published 0.4.0 image bundles PrusaSlicer 2.9.2 and runs without a display. It

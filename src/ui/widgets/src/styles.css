@@ -1,0 +1,115 @@
+body {
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+}
+
+.slicer-widget-surface {
+  container-type: inline-size;
+  padding: 10px;
+}
+
+.slicer-widget-state {
+  margin: 8px;
+}
+
+/* The widget sits in a host or Compose panel that already frames it: drop the kit's surface
+   chrome (border, background, accent bar) so the reading is the only thing drawn. */
+.slicer-widget-surface .mcp-view-surface {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.slicer-widget-surface .mcp-view-surface::before {
+  display: none;
+}
+
+/* One widget = one reading. `data-size` is the declared width tier chosen in TypeScript
+   (sm | md | lg); no rule below compares a pixel width. */
+.slicer-widget {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  color: var(--mcp-view-text);
+}
+
+.slicer-widget-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--mcp-view-muted);
+  font-size: var(--mcp-view-size-micro, 11px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slicer-widget[data-size="sm"] .slicer-widget-caption-detail {
+  display: none;
+}
+
+/* Stat */
+.slicer-hero {
+  display: grid;
+  gap: 2px;
+}
+
+.slicer-hero-label {
+  color: var(--mcp-view-muted);
+  font-size: var(--mcp-view-size-meta, 12px);
+}
+
+.slicer-hero-value {
+  font-family: var(--mcp-view-font-heading);
+  font-size: 2.2rem;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+
+.slicer-widget[data-size="sm"] .slicer-hero-value {
+  font-size: 1.8rem;
+}
+
+.slicer-hero-detail,
+.slicer-hero-subtitle {
+  color: var(--mcp-view-muted);
+  font-size: var(--mcp-view-size-meta, 12px);
+}
+
+.slicer-hero-subtitle {
+  overflow-wrap: anywhere;
+}
+
+.slicer-readings .mcp-view-metrics {
+  grid-template-columns: repeat(var(--slicer-columns, 1), minmax(0, 1fr));
+}
+
+/* Table */
+.slicer-cell {
+  font-family: var(--mcp-view-font-mono);
+}
+
+.slicer-cell[data-overridden="true"] {
+  font-weight: 700;
+}
+
+/* Provenance footer: the widest size only */
+.slicer-provenance {
+  padding-top: 8px;
+  border-top: 1px solid var(--mcp-view-border-soft);
+  font-size: var(--mcp-view-size-micro, 11px);
+  overflow-wrap: anywhere;
+}
+
+.slicer-provenance p {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--mcp-view-muted);
+}
+
+.slicer-provenance code {
+  color: var(--mcp-view-text-secondary);
+  font-family: var(--mcp-view-font-mono);
+}

@@ -25,6 +25,15 @@ SERVER_RANGE="$(dep_range '@mcpview/server')"
 COMPOSE_RANGE="$(dep_range '@mcpview/compose')"
 # Runtime files resolved at run time through import.meta.url, relative to bin/.
 ASSETS=(${NODE_ASSETS:-})
+# Built widgets (one self-contained HTML per widget): @mcpview/server resolves
+# ./ui-dist/<widget>/index.html relative to the bundle (bin/).
+for widget_html in src/ui/dist/*/index.html; do
+  [[ -f "$widget_html" ]] || continue
+  widget_name="$(basename "$(dirname "$widget_html")")"
+  ASSETS+=("$widget_html:ui-dist/$widget_name/index.html")
+done
+# Licence notices of the packages embedded in the widget bundles.
+if [[ -f THIRD_PARTY_NOTICES.md ]]; then ASSETS+=("THIRD_PARTY_NOTICES.md:THIRD_PARTY_NOTICES.md"); fi
 if [[ -f src/runtime/run_fmi2.py ]]; then ASSETS+=("src/runtime/run_fmi2.py:runtime/run_fmi2.py"); fi
 
 echo "[build-node] $PKG_NAME@$VERSION (server $SERVER_RANGE, compose $COMPOSE_RANGE)"

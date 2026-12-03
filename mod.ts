@@ -7,7 +7,18 @@
  */
 
 export { createSlicerServer } from "./server.ts";
-export type { CreateSlicerServerOptions } from "./server.ts";
+export type { CreateSlicerServerOptions, SlicerServerRuntime } from "./server.ts";
+
+export {
+  PRINT_ESTIMATE_WIDGET,
+  SLICER_DEFAULT_WIDGET,
+  SLICER_WIDGETS,
+  slicerWidgetByKey,
+  type SlicerWidgetKind,
+  type SlicerWidgetSpec,
+  type SlicerWidgetWidths,
+  SLICING_PROFILE_WIDGET,
+} from "./src/widgets.ts";
 
 export { SlicerToolsClient } from "./src/client.ts";
 export { allTools, getToolByName, toolsByCategory } from "./src/tools/mod.ts";

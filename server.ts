@@ -5,8 +5,10 @@ import { McpApp } from "@mcpview/server";
 import { SlicerToolsClient } from "./src/client.ts";
 import { registerSlicerSnippets } from "./src/snippets.ts";
 import { allTools } from "./src/tools/mod.ts";
+import { registerSlicerWidgets } from "./src/viewer.ts";
+import { declaredViews, SLICER_DEFAULT_WIDGET, SLICER_WIDGETS } from "./src/widgets.ts";
 
-const VERSION = "0.5.1";
+const VERSION = "0.6.0";
 const DEFAULT_PORT = 3022;
 const DEFAULT_HOSTNAME = "127.0.0.1";
 
@@ -14,11 +16,20 @@ export interface CreateSlicerServerOptions {
   logger?: (message: string) => void;
 }
 
+export interface SlicerServerRuntime {
+  app: McpApp;
+  /** Widget keys whose built HTML was found and registered as `ui://` resources. */
+  registeredWidgets: string[];
+  /** Whether the default widget is registered, so tools and snippets can advertise it. */
+  hasDefaultWidget: boolean;
+}
+
 export function createSlicerServer(
   options: CreateSlicerServerOptions = {},
-): { app: McpApp } {
+): SlicerServerRuntime {
   const client = new SlicerToolsClient();
   const handlers = client.buildHandlersMap();
+  const tools = client.toMCPFormat();
 
   const app = new McpApp({
     name: "mcp-prusaslicer",
@@ -34,9 +45,28 @@ export function createSlicerServer(
     logger: options.logger ??
       ((message) => console.error(`[mcp-prusaslicer] ${message}`)),
   });
-  app.registerTools(client.toMCPFormat(), handlers);
-  registerSlicerSnippets(app, allTools);
-  return { app };
+  const registeredWidgets = registerSlicerWidgets(app, import.meta.url).registered
+    .filter((key) => SLICER_WIDGETS.some((widget) => widget.key === key));
+  const hasDefaultWidget = registeredWidgets.includes(SLICER_DEFAULT_WIDGET.key);
+  if (hasDefaultWidget) {
+    for (const tool of tools) {
+      (tool as { _meta?: unknown })._meta = {
+        ui: { resourceUri: SLICER_DEFAULT_WIDGET.uri },
+      };
+    }
+  } else {
+    console.error(
+      "[mcp-prusaslicer] Widgets are not built; run `deno task build:ui`.",
+    );
+  }
+  app.registerTools(tools, handlers);
+  registerSlicerSnippets(
+    app,
+    allTools,
+    hasDefaultWidget ? SLICER_DEFAULT_WIDGET.uri : undefined,
+    declaredViews(registeredWidgets),
+  );
+  return { app, registeredWidgets, hasDefaultWidget };
 }
 
 interface CliOptions {

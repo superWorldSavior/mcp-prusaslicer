@@ -7,6 +7,48 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+## 0.6.0 — 2026-12-03
+
+### Fixed
+
+- `run_snippet` now returns the measurement itself as `structuredContent.value`, not the
+  tool's `{ content, structuredContent }` envelope, and opens the results viewer like
+  the tool does.
+
+### Added
+
+- Two single-purpose MCP App widgets (Preact + `@mcpview/components`), each a small
+  panel element rather than a whole-result viewer, replacing the monolithic results
+  viewer:
+  - `ui://mcp-prusaslicer/print-estimate` (stat): print time with one to three filament
+    numbers (mass, length, volume) and, at the widest size, a provenance footer (engine,
+    G-code, STL and profile hashes). Nothing else is stacked under the stat: no overrides
+    line, no not-checked list. Mass is shown only when the slicer reported it.
+  - `ui://mcp-prusaslicer/slicing-profile` (table): the effective slicing parameters
+    read back from the emitted G-code (4, then 8, then 14 rows), values the caller
+    overrode marked, PrusaSlicer keys and provenance at the widest size.
+- Each widget supports three widths (`supportedWidths`, in `SLICER_WIDGETS`) and
+  projects its content for the width the host grants (host `containerDimensions` through
+  the `@mcpview/components/layout` helpers), so a Compose board can resize it between 3
+  sizes.
+- `SLICER_WIDGETS`, `SLICER_DEFAULT_WIDGET`, `slicerWidgetByKey` and the widget specs
+  are exported from `mod.ts`; `createSlicerServer` returns `registeredWidgets` and
+  `hasDefaultWidget` next to `app`.
+- `prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` as their
+  default widget; the measurement stays in `structuredContent.value` for `run_snippet`.
+- Every successful `run_snippet` result declares the widgets able to render it in
+  `_meta["io.mcpview/views"]` (`name`, `resourceUri`, `title`, `supportedWidths`, derived
+  from `SLICER_WIDGETS` through `declaredViews()`), so a Compose board can show one
+  snippet result in several widgets (`api.panel(id, { view: "slicing-profile" })`);
+  `_meta.ui.resourceUri` stays the default widget.
+- `THIRD_PARTY_NOTICES.md`: licence texts of the packages embedded in the widget bundles
+  (Preact, zod, acorn, MCP SDK), shipped in the JSR package and the npm bundle.
+- Built single-file HTML committed in `src/ui/dist/<widget>/` (`deno task build:ui`,
+  freshness check `deno task check:ui:bundle`, part of `release:check`); shipped in the
+  JSR package and in the npm bundle (`ui-dist/<widget>/`). The widget bundle is
+  reproducible and audited: exact version pins and a committed
+  `src/ui/widgets/deno.lock`, `deno bundle --lock --frozen`, `minimumDependencyAge` P1D.
+
 ## 0.5.1 — 2026-12-03
 
 ### Fixed
