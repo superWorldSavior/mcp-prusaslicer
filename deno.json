@@ -10,14 +10,14 @@
   },
   "tasks": {
     "build:npm": "bash scripts/build-node.sh",
-    "build:ui": "deno run -A src/ui/results-viewer/build.ts",
-    "check:ui:bundle": "deno run -A src/ui/results-viewer/check-bundle.ts",
+    "build:ui": "deno run -A src/ui/widgets/build.ts",
+    "check:ui:bundle": "deno run -A src/ui/widgets/check-bundle.ts",
     "serve": "deno run --allow-all server.ts --port=3022",
-    "check": "deno check mod.ts server.ts src/viewer.ts src/api/input-artifact.ts src/api/prusa-slicer.ts src/tools/types.ts src/tools/estimate.ts src/tools/mod.ts src/client.ts src/snippets.ts scripts/gen_cube_20mm_stl.ts scripts/gen_cube_20mm_gcode_fixture.ts scripts/gen_cube_gcode_fixture.ts",
+    "check": "deno check mod.ts server.ts src/viewer.ts src/widgets.ts src/ui/widgets/src/model/*.ts src/api/input-artifact.ts src/api/prusa-slicer.ts src/tools/types.ts src/tools/estimate.ts src/tools/mod.ts src/client.ts src/snippets.ts scripts/gen_cube_20mm_stl.ts scripts/gen_cube_20mm_gcode_fixture.ts scripts/gen_cube_gcode_fixture.ts",
     "lint": "deno lint",
     "fmt": "deno fmt --check deno.json mod.ts server.ts src tests scripts",
     "release:check": "deno task fmt && deno task check && deno task lint && deno task test && deno task check:ui:bundle",
-    "test": "deno test --allow-all tests/ src/ui/results-viewer/src/model_test.ts",
+    "test": "deno test --allow-all tests/ src/ui/widgets/src/model/widgets_test.ts",
     "test:published": "PRUSASLICER_RUN_PUBLISHED_ARTIFACTS=1 deno test --allow-all --filter='published artifacts' tests/stdio_test.ts"
   },
   "exports": {
@@ -39,7 +39,7 @@
     "exclude": [
       "**/*_test.ts",
       "**/*.test.ts",
-      "src/ui/results-viewer"
+      "src/ui/widgets"
     ]
   },
   "imports": {
@@ -51,7 +51,11 @@
     "@std/streams/text-line-stream": "jsr:@std/streams@^1/text-line-stream"
   },
   "fmt": {
-    "exclude": ["src/ui/dist/"],
+    "exclude": [
+      "src/ui/dist/",
+      "src/ui/widgets/src/styles.css",
+      "src/ui/widgets/index.html"
+    ],
     "lineWidth": 88,
     "semiColons": true,
     "singleQuote": false

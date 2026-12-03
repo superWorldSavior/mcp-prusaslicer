@@ -17,15 +17,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ### Added
 
-- Quick results viewer (MCP App, `ui://mcp-prusaslicer/results-viewer`) built on
-  `@mcpview/components`: headline cards (print time, filament length, volume, mass), a
-  table of the remaining scalar values, pass/fail chips when a result carries verdict
-  fields, literal provenance (engine, hashes, artifacts) and the not-checked list. Empty
-  and error results are handled. `prusaslicer_estimate_fff` links to it through
-  `_meta.ui.resourceUri`; the committed bundle lives in
-  `src/ui/dist/results-viewer/index.html` (`deno task build:ui`,
-  `deno task check:ui:bundle`) and ships in the JSR package and the npm bundle
-  (`ui-dist/`).
+- Two single-purpose MCP App widgets (Preact + `@mcpview/components`), each a small
+  panel element rather than a whole-result viewer, replacing the monolithic results
+  viewer:
+  - `ui://mcp-prusaslicer/print-estimate` (stat): print time with one to three filament
+    numbers (mass, length, volume); silent-mode time, overrides, provenance (engine,
+    G-code, STL and profile hashes) and the not-checked list at the widest size. Mass is
+    shown only when the slicer reported it.
+  - `ui://mcp-prusaslicer/slicing-profile` (table): the effective slicing parameters
+    read back from the emitted G-code (4, then 8, then 14 rows), values the caller
+    overrode marked, PrusaSlicer keys and provenance at the widest size.
+- Each widget supports three widths (`supportedWidths`, in `SLICER_WIDGETS`) and
+  projects its content for the width the host grants (host `containerDimensions` through
+  the `@mcpview/components/layout` helpers), so a Compose board can resize it between 3
+  sizes.
+- `SLICER_WIDGETS`, `SLICER_DEFAULT_WIDGET`, `slicerWidgetByKey` and the widget specs
+  are exported from `mod.ts`; `createSlicerServer` returns `registeredWidgets` and
+  `hasDefaultWidget` next to `app`.
+- `prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` as their
+  default widget; the measurement stays in `structuredContent.value` for `run_snippet`.
+- Built single-file HTML committed in `src/ui/dist/<widget>/` (`deno task build:ui`,
+  freshness check `deno task check:ui:bundle`, part of `release:check`); shipped in the
+  JSR package and in the npm bundle (`ui-dist/<widget>/`).
 
 ## 0.5.1 — 2026-12-03
 

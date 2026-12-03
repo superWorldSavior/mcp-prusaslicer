@@ -5,7 +5,8 @@ import { McpApp } from "@mcpview/server";
 import { SlicerToolsClient } from "./src/client.ts";
 import { registerSlicerSnippets } from "./src/snippets.ts";
 import { allTools } from "./src/tools/mod.ts";
-import { registerResultsViewer, RESULTS_VIEWER_URI } from "./src/viewer.ts";
+import { registerSlicerWidgets } from "./src/viewer.ts";
+import { SLICER_DEFAULT_WIDGET, SLICER_WIDGETS } from "./src/widgets.ts";
 
 const VERSION = "0.6.0";
 const DEFAULT_PORT = 3022;
@@ -15,9 +16,17 @@ export interface CreateSlicerServerOptions {
   logger?: (message: string) => void;
 }
 
+export interface SlicerServerRuntime {
+  app: McpApp;
+  /** Widget keys whose built HTML was found and registered as `ui://` resources. */
+  registeredWidgets: string[];
+  /** Whether the default widget is registered, so tools and snippets can advertise it. */
+  hasDefaultWidget: boolean;
+}
+
 export function createSlicerServer(
   options: CreateSlicerServerOptions = {},
-): { app: McpApp } {
+): SlicerServerRuntime {
   const client = new SlicerToolsClient();
   const handlers = client.buildHandlersMap();
   const tools = client.toMCPFormat();
@@ -36,24 +45,27 @@ export function createSlicerServer(
     logger: options.logger ??
       ((message) => console.error(`[mcp-prusaslicer] ${message}`)),
   });
-  const hasResultsViewer = registerResultsViewer(app, import.meta.url).registered
-    .includes("results-viewer");
-  if (hasResultsViewer) {
+  const registeredWidgets = registerSlicerWidgets(app, import.meta.url).registered
+    .filter((key) => SLICER_WIDGETS.some((widget) => widget.key === key));
+  const hasDefaultWidget = registeredWidgets.includes(SLICER_DEFAULT_WIDGET.key);
+  if (hasDefaultWidget) {
     for (const tool of tools) {
-      (tool as { _meta?: unknown })._meta = { ui: { resourceUri: RESULTS_VIEWER_URI } };
+      (tool as { _meta?: unknown })._meta = {
+        ui: { resourceUri: SLICER_DEFAULT_WIDGET.uri },
+      };
     }
   } else {
     console.error(
-      "[mcp-prusaslicer] Results viewer is not built; run `deno task build:ui`.",
+      "[mcp-prusaslicer] Widgets are not built; run `deno task build:ui`.",
     );
   }
   app.registerTools(tools, handlers);
   registerSlicerSnippets(
     app,
     allTools,
-    hasResultsViewer ? RESULTS_VIEWER_URI : undefined,
+    hasDefaultWidget ? SLICER_DEFAULT_WIDGET.uri : undefined,
   );
-  return { app };
+  return { app, registeredWidgets, hasDefaultWidget };
 }
 
 interface CliOptions {
