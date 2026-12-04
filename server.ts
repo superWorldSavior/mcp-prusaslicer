@@ -8,7 +8,7 @@ import { allTools } from "./src/tools/mod.ts";
 import { registerSlicerWidgets } from "./src/viewer.ts";
 import { declaredViews, SLICER_DEFAULT_WIDGET, SLICER_WIDGETS } from "./src/widgets.ts";
 
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const DEFAULT_PORT = 3022;
 const DEFAULT_HOSTNAME = "127.0.0.1";
 

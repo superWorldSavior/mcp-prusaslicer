@@ -3,7 +3,7 @@
   "specifiers": {
     "jsr:@mcpview/components@0.16.0": "0.16.0",
     "jsr:@mcpview/contracts@~0.2.1": "0.2.1",
-    "jsr:@mcpview/view@~0.11.1": "0.11.4",
+    "jsr:@mcpview/view@~0.11.1": "0.11.5",
     "jsr:@std/path@1.1.0": "1.1.0",
     "npm:@modelcontextprotocol/client@^2.3.1": "2.4.0",
     "npm:@modelcontextprotocol/ext-apps@^2.0.3": "2.0.4_@modelcontextprotocol+client@2.4.0_@modelcontextprotocol+core@2.4.0_zod@4.6.7",
@@ -25,8 +25,8 @@
     "@mcpview/contracts@0.2.1": {
       "integrity": "e5441922e69ebf8a51a1e07f460efb23d8f82bad0546cbeee03d8a200f729ac8"
     },
-    "@mcpview/view@0.11.4": {
-      "integrity": "a7c975b96d402aa2781f48736cf1fd857795ea6103dd98d96b2810369d2832dd",
+    "@mcpview/view@0.11.5": {
+      "integrity": "8c4904f7f92b70c605cbdc00d112cd5560034814fe0c14ed1a3b11bfd8a7815e",
       "dependencies": [
         "jsr:@mcpview/contracts",
         "npm:@modelcontextprotocol/client",
