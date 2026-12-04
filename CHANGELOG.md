@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+## 0.6.1 — 2026-12-04
+
 ### Fixed
 
 - `parsePrusaTime` accepts the day prefix PrusaSlicer emits for prints of 24 h or more
@@ -29,8 +31,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
   viewer:
   - `ui://mcp-prusaslicer/print-estimate` (stat): print time with one to three filament
     numbers (mass, length, volume) and, at the widest size, a provenance footer (engine,
-    G-code, STL and profile hashes). Nothing else is stacked under the stat: no overrides
-    line, no not-checked list. Mass is shown only when the slicer reported it.
+    G-code, STL and profile hashes). Nothing else is stacked under the stat: no
+    overrides line, no not-checked list. Mass is shown only when the slicer reported it.
   - `ui://mcp-prusaslicer/slicing-profile` (table): the effective slicing parameters
     read back from the emitted G-code (4, then 8, then 14 rows), values the caller
     overrode marked, PrusaSlicer keys and provenance at the widest size.
@@ -44,9 +46,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 - `prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` as their
   default widget; the measurement stays in `structuredContent.value` for `run_snippet`.
 - Every successful `run_snippet` result declares the widgets able to render it in
-  `_meta["io.mcpview/views"]` (`name`, `resourceUri`, `title`, `supportedWidths`, derived
-  from `SLICER_WIDGETS` through `declaredViews()`), so a Compose board can show one
-  snippet result in several widgets (`api.panel(id, { view: "slicing-profile" })`);
+  `_meta["io.mcpview/views"]` (`name`, `resourceUri`, `title`, `supportedWidths`,
+  derived from `SLICER_WIDGETS` through `declaredViews()`), so a Compose board can show
+  one snippet result in several widgets (`api.panel(id, { view: "slicing-profile" })`);
   `_meta.ui.resourceUri` stays the default widget.
 - `THIRD_PARTY_NOTICES.md`: licence texts of the packages embedded in the widget bundles
   (Preact, zod, acorn, MCP SDK), shipped in the JSR package and the npm bundle.

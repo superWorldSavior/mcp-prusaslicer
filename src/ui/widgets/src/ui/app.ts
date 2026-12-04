@@ -16,7 +16,7 @@ import { displayStateFromToolResult, type SliceRun } from "../model/run.ts";
 /** Props every PrusaSlicer widget component receives. */
 export type WidgetProps = PreactSurfaceComponentProps<SliceRun>;
 
-const APP_VERSION = "0.6.0";
+const APP_VERSION = "0.6.1";
 const STATUS_CLASS = "slicer-widget-state";
 
 /**

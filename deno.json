@@ -1,6 +1,6 @@
 {
   "name": "@casys/mcp-prusaslicer",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "minimumDependencyAge": {
     "age": "P1D",
     "exclude": [
