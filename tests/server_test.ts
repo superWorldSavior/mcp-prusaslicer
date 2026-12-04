@@ -79,6 +79,35 @@ Deno.test("parsePrusaTime converts '20m 40s' (silent mode) to 1240 seconds", () 
   assertEquals(parsePrusaTime("20m 40s"), 1240);
 });
 
+Deno.test("parsePrusaTime converts '1d 4h 5m 55s' (>= 24h) to 101155 seconds", () => {
+  assertEquals(parsePrusaTime("1d 4h 5m 55s"), 101155);
+});
+
+Deno.test("parsePrusaTime converts '2d 0h 0m 1s' to 172801 seconds", () => {
+  assertEquals(parsePrusaTime("2d 0h 0m 1s"), 172801);
+});
+
+Deno.test("parsePrusaTime converts '3d' to 259200 seconds", () => {
+  assertEquals(parsePrusaTime("3d"), 259200);
+});
+
+Deno.test("parsePrusaTime rejects unknown units and trailing garbage", () => {
+  assertEquals(parsePrusaTime("1w 2h"), null);
+  assertEquals(parsePrusaTime("19m 50s extra"), null);
+  assertEquals(parsePrusaTime("5s 2m"), null);
+  assertEquals(parsePrusaTime("abc"), null);
+});
+
+Deno.test("parseGcodeStats accepts a >= 24h print time with day prefix", async () => {
+  const gcode = minimalGcode({}).replace(
+    "; estimated printing time (normal mode) = 1s",
+    "; estimated printing time (normal mode) = 1d 4h 5m 55s",
+  );
+  const stats = await parseGcodeStats(gcode);
+  assertEquals(stats.print_time_s, 101155);
+  assertEquals(stats.print_time_normal_mode, "1d 4h 5m 55s");
+});
+
 // ---------------------------------------------------------------------------
 // Production G-code parser — unit tests against committed real G-code stats
 // (no subprocess, no prusa-slicer required)
