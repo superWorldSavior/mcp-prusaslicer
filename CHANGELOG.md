@@ -11,6 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ### Fixed
 
+- Widgets report their rendered height to the host even when the browser suspends
+  animation frames in their iframe (for example a tile below the fold of a Compose
+  board), so hosts no longer keep a default height. Rebuilt on `@mcpview/view` 0.11.5.
 - `parsePrusaTime` accepts the day prefix PrusaSlicer emits for prints of 24 h or more
   (`1d 4h 5m 55s` → `101155` s); such slices previously failed with `SlicingError`. The
   parser now matches the whole string, so unknown units, out-of-order units, or trailing
