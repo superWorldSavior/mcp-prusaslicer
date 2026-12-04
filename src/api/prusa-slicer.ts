@@ -193,18 +193,19 @@ export function collectAppliedOverrides(
 }
 
 /**
- * Parse "19m 50s", "1h 2m 30s", "45s" etc. into total seconds.
- * Returns null if the format is unrecognised.
+ * Parse "19m 50s", "1h 2m 30s", "1d 4h 5m 55s", "45s" etc. into total seconds.
+ * Units must appear in d → h → m → s order; returns null if the whole string
+ * does not match (unknown unit, wrong order, trailing text).
  */
 export function parsePrusaTime(raw: string): number | null {
-  // Matches tokens like "1h", "2m", "30s" in any order.
-  const pattern = /(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?/;
+  const pattern = /^(?:(\d+)d\s*)?(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?$/;
   const m = raw.trim().match(pattern);
-  if (!m || (!m[1] && !m[2] && !m[3])) return null;
-  const h = parseInt(m[1] ?? "0", 10);
-  const min = parseInt(m[2] ?? "0", 10);
-  const sec = parseInt(m[3] ?? "0", 10);
-  return h * 3600 + min * 60 + sec;
+  if (!m || (!m[1] && !m[2] && !m[3] && !m[4])) return null;
+  const d = parseInt(m[1] ?? "0", 10);
+  const h = parseInt(m[2] ?? "0", 10);
+  const min = parseInt(m[3] ?? "0", 10);
+  const sec = parseInt(m[4] ?? "0", 10);
+  return d * 86400 + h * 3600 + min * 60 + sec;
 }
 
 function sha256Hex(bytes: Uint8Array): Promise<string> {

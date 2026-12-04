@@ -7,6 +7,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+### Fixed
+
+- `parsePrusaTime` accepts the day prefix PrusaSlicer emits for prints of 24 h or more
+  (`1d 4h 5m 55s` → `101155` s); such slices previously failed with `SlicingError`. The
+  parser now matches the whole string, so unknown units, out-of-order units, or trailing
+  text return `null` instead of a partial value.
+
 ## 0.6.0 — 2026-12-03
 
 ### Fixed
