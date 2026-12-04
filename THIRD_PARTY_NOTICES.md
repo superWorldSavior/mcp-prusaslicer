@@ -1,9 +1,9 @@
 # Third-party notices
 
-The MCP App widgets in `src/ui/dist/*/index.html` are single-file bundles. They embed the
-open-source packages below (versions pinned in `src/ui/widgets/deno.lock`), together with
-`@mcpview/components`, `@mcpview/contracts` and `@mcpview/view` (MIT, same author as this
-project). Their licence texts follow.
+The MCP App widgets in `src/ui/dist/*/index.html` are single-file bundles. They embed
+the open-source packages below (versions pinned in `src/ui/widgets/deno.lock`), together
+with `@mcpview/components`, `@mcpview/contracts` and `@mcpview/view` (MIT, same author
+as this project). Their licence texts follow.
 
 ## preact 10.28.3
 

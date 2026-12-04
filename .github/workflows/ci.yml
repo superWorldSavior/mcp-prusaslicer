@@ -1,0 +1,38 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  ci:
+    uses: superWorldSavior/engineering-toolchain/.github/workflows/deno-mcp-ci.yml@v1
+    with:
+      # Native slicer tests require PRUSASLICER_RUN_NATIVE=1 and published-artifact tests
+      # require PRUSASLICER_RUN_PUBLISHED_ARTIFACTS=1; both are ignored automatically here.
+      test-args: "--allow-all tests/ src/ui/widgets/src/model/widgets_test.ts"
+
+  publish-jsr:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release'
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: superWorldSavior/engineering-toolchain/actions/publish-jsr@v1
+
+  docker:
+    needs: ci
+    uses: superWorldSavior/engineering-toolchain/.github/workflows/docker-ghcr.yml@v1
+    permissions:
+      contents: read
+      packages: write
+    with:
+      push: ${{ github.event_name != 'pull_request' }}
