@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  REGISTRY_IMAGE: ghcr.io/superworldsavior/mcp-prusaslicer
+  REGISTRY_IMAGE: ghcr.io/vidimus-dev/mcp-prusaslicer
 
 jobs:
   native-check:

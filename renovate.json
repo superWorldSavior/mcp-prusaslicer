@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>superWorldSavior/engineering-toolchain//renovate-preset.json"
+    "github>vidimus-dev/engineering-toolchain//renovate-preset.json"
   ]
 }
