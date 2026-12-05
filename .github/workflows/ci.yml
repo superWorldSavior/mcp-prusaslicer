@@ -11,7 +11,7 @@ on:
 
 jobs:
   ci:
-    uses: superWorldSavior/engineering-toolchain/.github/workflows/deno-mcp-ci.yml@v1
+    uses: vidimus-dev/engineering-toolchain/.github/workflows/deno-mcp-ci.yml@v1
     with:
       # Native slicer tests require PRUSASLICER_RUN_NATIVE=1 and published-artifact tests
       # require PRUSASLICER_RUN_PUBLISHED_ARTIFACTS=1; both are ignored automatically here.
@@ -26,7 +26,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v5
-      - uses: superWorldSavior/engineering-toolchain/actions/publish-jsr@v1
+      - uses: vidimus-dev/engineering-toolchain/actions/publish-jsr@v1
 
   publish-npm:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release'
@@ -37,7 +37,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v5
-      - uses: superWorldSavior/engineering-toolchain/actions/build-and-publish-npm@v1
+      - uses: vidimus-dev/engineering-toolchain/actions/build-and-publish-npm@v1
         with:
           extra-assets: "THIRD_PARTY_NOTICES.md:THIRD_PARTY_NOTICES.md"
           # parseCli() rejects unknown flags including --help; run `node --check` only.
@@ -45,7 +45,7 @@ jobs:
 
   docker:
     needs: ci
-    uses: superWorldSavior/engineering-toolchain/.github/workflows/docker-ghcr.yml@v1
+    uses: vidimus-dev/engineering-toolchain/.github/workflows/docker-ghcr.yml@v1
     permissions:
       contents: read
       packages: write
