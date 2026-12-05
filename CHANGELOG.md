@@ -7,6 +7,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning:
 
 ## [Unreleased]
 
+## 0.7.0 — 2026-12-05
+
+### Added
+
+- G-code analysis (`analyzeGcode`, exported from `mod.ts`): the estimate parses the
+  generated G-code into bounded telemetry returned as `gcodeAnalysis`, with layer
+  counts, part bounding box, per-feature time and filament breakdown, Z-height layer
+  profile and decimated 2D layer polylines.
+- `layer-toolpath` widget: 2D layer cross-section with a Z-height slider, feature
+  toggles and X/Y dimensions.
+- `print-breakdown` widget: time and filament share by extrusion feature, Z-height layer
+  profile and breakdown table.
+- `run_snippet` declares all four widgets in `_meta["io.mcpview/views"]` and flags
+  results that carry `gcodeAnalysis`.
+
+### Changed
+
+- `print-estimate` and `slicing-profile` widgets reworked; widgets synchronize focus on
+  a Compose board.
+- Widgets rebuilt on `@mcpview/components` 0.17.0.
+
 ## 0.6.1 — 2026-12-04
 
 ### Fixed
