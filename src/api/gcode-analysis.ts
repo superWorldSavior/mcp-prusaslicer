@@ -454,36 +454,26 @@ function selectEvenlySpacedIndices(
   return Array.from(selected).sort((a, b) => a - b);
 }
 
+interface ParsedToolpath {
+  readonly layers: MutableLayer[];
+  readonly featureTotals: Record<GcodeFeatureCategory, MutableFeatureTotals>;
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
 /**
- * Parse a PrusaSlicer G-code document into compact, bounded telemetry and representative
- * 2D layer cross-sections.
- *
- * Returns `undefined` when the input contains no extruding toolpath moves (e.g., header-only
- * or toolpath-omitted fixtures), ensuring full backwards compatibility.
+ * One deterministic pass over the G-code. Totals, layers and bounds are always computed;
+ * extrusion polylines are stored only for layers whose raw index `keepPolylines` accepts,
+ * so memory stays bounded by the sampled layers rather than by the whole print.
  */
-export function analyzeGcode(
+function parseToolpath(
   gcode: string,
-  options: AnalyzeGcodeOptions = {},
-): GcodeAnalysis | undefined {
-  if (!gcode || !gcode.trim()) return undefined;
-
-  const maxProfileLayers = Math.max(
-    2,
-    options.maxProfileLayers ?? DEFAULT_MAX_PROFILE_LAYERS,
-  );
-  const maxSampleLayers = Math.max(
-    1,
-    options.maxSampleLayers ?? DEFAULT_MAX_SAMPLE_LAYERS,
-  );
-  const maxPointsPerLayer = Math.max(
-    64,
-    options.maxPointsPerSampleLayer ?? DEFAULT_MAX_POINTS_PER_LAYER,
-  );
-  const simplifyToleranceMm = Math.max(
-    0.01,
-    options.simplifyToleranceMm ?? DEFAULT_SIMPLIFY_TOLERANCE_MM,
-  );
-
+  keepPolylines: (rawIndex: number) => boolean,
+): ParsedToolpath {
   const featureTotals: Record<GcodeFeatureCategory, MutableFeatureTotals> = {
     "external-perimeter": { filamentMm: 0, estimatedTimeS: 0, moveCount: 0 },
     "perimeter": { filamentMm: 0, estimatedTimeS: 0, moveCount: 0 },
@@ -536,9 +526,15 @@ export function analyzeGcode(
     return layer;
   };
 
-  const lines = gcode.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i += 1) {
-    const rawLine = lines[i];
+  // Walk the document line by line instead of materialising every line with split().
+  let cursor = 0;
+  while (cursor < gcode.length) {
+    const newline = gcode.indexOf("\n", cursor);
+    const lineEnd = newline < 0 ? gcode.length : newline;
+    const rawLine = newline > cursor && gcode.charCodeAt(newline - 1) === 13
+      ? gcode.slice(cursor, newline - 1)
+      : gcode.slice(cursor, lineEnd);
+    cursor = lineEnd + 1;
     if (!rawLine) continue;
 
     // Fast path for comment-only lines (PrusaSlicer metadata & markers).
@@ -689,8 +685,11 @@ export function analyzeGcode(
         if (layerZ < minZ) minZ = layerZ;
         if (layerZ > maxZ) maxZ = layerZ;
 
-        // Append to continuous polyline if contiguous and same category.
-        if (
+        // Append to continuous polyline if contiguous and same category; only the
+        // layers selected for sampling keep their paths.
+        if (!keepPolylines(currentLayer.rawIndex)) {
+          activePolyline = null;
+        } else if (
           activePolyline !== null &&
           activePolyline.category === cat &&
           activePolyline.points.length > 0
@@ -733,6 +732,45 @@ export function analyzeGcode(
     z = nextZ;
     if (cmd.x !== undefined || cmd.y !== undefined) hasXY = true;
   }
+
+  return { layers, featureTotals, minX, maxX, minY, maxY, minZ, maxZ };
+}
+
+/**
+ * Parse a PrusaSlicer G-code document into compact, bounded telemetry and representative
+ * 2D layer cross-sections.
+ *
+ * Returns `undefined` when the input contains no extruding toolpath moves (e.g., header-only
+ * or toolpath-omitted fixtures), ensuring full backwards compatibility.
+ */
+export function analyzeGcode(
+  gcode: string,
+  options: AnalyzeGcodeOptions = {},
+): GcodeAnalysis | undefined {
+  if (!gcode || !gcode.trim()) return undefined;
+
+  const maxProfileLayers = Math.max(
+    2,
+    options.maxProfileLayers ?? DEFAULT_MAX_PROFILE_LAYERS,
+  );
+  const maxSampleLayers = Math.max(
+    1,
+    options.maxSampleLayers ?? DEFAULT_MAX_SAMPLE_LAYERS,
+  );
+  const maxPointsPerLayer = Math.max(
+    64,
+    options.maxPointsPerSampleLayer ?? DEFAULT_MAX_POINTS_PER_LAYER,
+  );
+  const simplifyToleranceMm = Math.max(
+    0.01,
+    options.simplifyToleranceMm ?? DEFAULT_SIMPLIFY_TOLERANCE_MM,
+  );
+
+  // Pass 1: totals, layer profile and support/bridge markers, without keeping any path.
+  const { layers, featureTotals, minX, maxX, minY, maxY, minZ, maxZ } = parseToolpath(
+    gcode,
+    () => false,
+  );
 
   // Keep only layers that actually extruded material.
   const activeLayers = layers.filter((layer) => layer.hasExtrusion);
@@ -846,6 +884,13 @@ export function analyzeGcode(
     maxSampleLayers,
     pinnedSamples,
   );
+  // Pass 2: re-read the G-code keeping polylines only for the sampled layers.
+  const sampledRawIndices = new Set(
+    sampleIndices.map((idx) => activeLayers[idx].rawIndex),
+  );
+  const sampledLayers =
+    parseToolpath(gcode, (rawIndex) => sampledRawIndices.has(rawIndex))
+      .layers;
   const sampleLayers: GcodeSampleLayer[] = sampleIndices.map((idx) => {
     const layer = activeLayers[idx];
     return {
@@ -857,7 +902,7 @@ export function analyzeGcode(
       hasSupport: layer.hasSupport,
       hasBridge: layer.hasBridge,
       paths: decimateLayerPaths(
-        layer.polylines,
+        sampledLayers[layer.rawIndex].polylines,
         simplifyToleranceMm,
         maxPointsPerLayer,
       ),

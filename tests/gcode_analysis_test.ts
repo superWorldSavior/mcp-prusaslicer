@@ -268,3 +268,38 @@ Deno.test("parseGcodeStats wires optional gcodeAnalysis only when toolpaths exis
   assert(!schema.required.includes("gcodeAnalysis"));
   assertEquals(schema.properties.gcodeAnalysis?.additionalProperties, false);
 });
+
+function offsetSquaresGcode(totalLayers: number): string {
+  // Layer i draws a square whose left edge sits at X = i, so each sampled layer's
+  // paths identify the layer they were read from. A leading travel-only layer makes raw
+  // layer indices differ from the indices of extruding layers.
+  const lines: string[] = ["G90", "M83", ";LAYER_CHANGE", ";Z:0.1", "G1 X0 Y0 F6000"];
+  for (let i = 1; i <= totalLayers; i += 1) {
+    lines.push(";LAYER_CHANGE", `;Z:${(i * 0.2).toFixed(2)}`, ";HEIGHT:0.2");
+    lines.push(`G1 X${i} Y10 F6000`, ";TYPE:External perimeter");
+    lines.push(
+      `G1 X${i + 20} Y10 E1.0 F2400`,
+      `G1 X${i + 20} Y30 E1.0`,
+      `G1 X${i} Y30 E1.0`,
+      `G1 X${i} Y10 E1.0`,
+    );
+  }
+  return lines.join("\n");
+}
+
+Deno.test("analyzeGcode keeps each sampled layer's own paths", () => {
+  const analysis = analyzeGcode(offsetSquaresGcode(120), { maxSampleLayers: 7 });
+  assert(analysis !== undefined);
+  assertEquals(analysis.sampleLayers.length, 7);
+  for (const layer of analysis.sampleLayers) {
+    const xs = layer.paths.flatMap((path) => path.points.map(([x]) => x));
+    assert(xs.length > 0, `layer ${layer.index} has no paths`);
+    assertEquals(Math.min(...xs), layer.index);
+    assertEquals(Math.max(...xs), layer.index + 20);
+  }
+});
+
+Deno.test("analyzeGcode reads CRLF and LF documents identically", () => {
+  const gcode = offsetSquaresGcode(40);
+  assertEquals(analyzeGcode(gcode.replaceAll("\n", "\r\n")), analyzeGcode(gcode));
+});
