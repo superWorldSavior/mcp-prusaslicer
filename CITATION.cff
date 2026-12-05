@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "mcp-prusaslicer: MCP oracle for print time and material — real PrusaSlicer G-code stats, caller-owned profiles"
+title: "mcp-prusaslicer: MCP server for PrusaSlicer: print time and filament use read from real G-code, with caller-owned profiles"
 authors:
   - family-names: Pesle
     given-names: Erwan Lee

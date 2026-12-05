@@ -508,10 +508,15 @@ Deno.test(
   },
 );
 
-Deno.test("documented GHCR smoke target remains pinned", async () => {
+Deno.test("README documents the image the release workflow publishes", async () => {
   const readme = await Deno.readTextFile(new URL("../README.md", import.meta.url));
+  const workflow = await Deno.readTextFile(
+    new URL("../.github/workflows/docker.yml", import.meta.url),
+  );
+  const image = /REGISTRY_IMAGE:\s*(\S+)/.exec(workflow)?.[1];
+  assert(image, "docker.yml must declare REGISTRY_IMAGE");
   assert(
-    readme.includes(DOCUMENTED_GHCR_IMAGE),
-    "the default GHCR smoke target must remain the documented immutable digest",
+    readme.includes(image),
+    "the README must name the image published by docker.yml",
   );
 });

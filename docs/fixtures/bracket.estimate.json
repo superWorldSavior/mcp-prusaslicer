@@ -1,0 +1,71 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "[prusaslicer_estimate_fff] stl:c8e4d6887581 profile:28172b6a4614: 1h 18m 55s / 4125.6mm 12.3g"
+    }
+  ],
+  "structuredContent": {
+    "print_time_s": 4735,
+    "print_time_normal_mode": "1h 18m 55s",
+    "print_time_silent_mode": "1h 20m 54s",
+    "filament_length_mm": 4125.6,
+    "filament_volume_mm3": 9920,
+    "gcode_sha256": "215d02808ad1d9dd9c97fa73ccd28d6e5f3e1ec43f6d9ed436f6976af6f4af5b",
+    "engine_name": "PrusaSlicer",
+    "engine_version": "2.9.2",
+    "effective_config_sha256": "92b66f6a3e3ece33b985ad0742be8011de69e88d5a24cfebb727e1f5f4687152",
+    "effective_config_summary": {
+      "config_sha256": "92b66f6a3e3ece33b985ad0742be8011de69e88d5a24cfebb727e1f5f4687152",
+      "values": {
+        "printer_technology": "FFF",
+        "nozzle_diameter": "0.4",
+        "layer_height": "0.15",
+        "first_layer_height": "0.2",
+        "fill_density": "15%",
+        "fill_pattern": "stars",
+        "perimeters": "3",
+        "top_solid_layers": "3",
+        "bottom_solid_layers": "3",
+        "support_material": "0",
+        "support_material_auto": "1",
+        "filament_diameter": "1.75",
+        "filament_density": "1.24",
+        "gcode_flavor": "marlin"
+      }
+    },
+    "overrides_applied": {
+      "layer_height_mm": 0.15,
+      "infill_percent": 15
+    },
+    "not_checked": [
+      "Bed adhesion (first-layer adhesion to build plate) is not verified.",
+      "Warping risk is not assessed; use a brim or enclosure settings in the profile if needed.",
+      "Dimensional tolerances of the printed part are not estimated; shrinkage is not modelled.",
+      "Print-time accuracy depends on printer firmware and acceleration settings; the estimate is PrusaSlicer's own heuristic and may differ from observed print time.",
+      "Support volume is not included in the material estimate when supports are disabled in the profile.",
+      "Multi-material or multi-extruder configurations are not tested; use a single-extruder profile.",
+      "filament_mass_g is absent (not null) when filament_density is not set in the profile or override.",
+      "gcode_sha256 includes a build timestamp emitted by PrusaSlicer; identical inputs on different dates produce different G-code hashes.",
+      "engine_name and engine_version are parsed from the G-code header, not from the prusa-slicer binary.",
+      "effective_config_sha256 hashes the emitted prusaslicer_config block, not the input INI.",
+      "effective_config_summary is a fixed raw-key projection of that emitted block; null means the selected key was absent, not that a PrusaSlicer default was inferred."
+    ],
+    "stl_artifact": {
+      "sha256": "c8e4d68875815b1f595c0b07a390be93f8ac858ae60942cf98f66ee4bd9eabb4",
+      "bytes": 114684,
+      "source_path": "/data/bracket.stl"
+    },
+    "profile_artifact": {
+      "sha256": "28172b6a4614655eea634cf6448090695cf4b135b0dd4d906c90eec2beebd841",
+      "bytes": 529,
+      "source_path": "/data/pla_0.4_0.2.ini"
+    },
+    "filament_mass_g": 12.3
+  },
+  "_meta": {
+    "ui": {
+      "resourceUri": "ui://mcp-prusaslicer/print-estimate"
+    }
+  }
+}

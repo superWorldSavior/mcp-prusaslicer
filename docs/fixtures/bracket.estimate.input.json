@@ -1,0 +1,8 @@
+{
+  "stl_path": "/data/bracket.stl",
+  "profile_ini_path": "/data/pla_0.4_0.2.ini",
+  "stl_sha256": "c8e4d68875815b1f595c0b07a390be93f8ac858ae60942cf98f66ee4bd9eabb4",
+  "profile_sha256": "28172b6a4614655eea634cf6448090695cf4b135b0dd4d906c90eec2beebd841",
+  "layer_height_mm": 0.15,
+  "infill_percent": 15
+}

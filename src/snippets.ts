@@ -1,10 +1,10 @@
 /**
- * Level-2 `@mcpview/compose` Code Mode snippets for mcp-prusaslicer.
+ * `@mcpview/compose` Code Mode snippets for mcp-prusaslicer.
  *
  * Every registered tool is replayable as a snippet (`list_snippets` /
  * `run_snippet`) under its short name (`prusaslicer_estimate_fff` →
  * `estimate_fff`). The snippet runs the exact same handler as the tool, so a
- * Code Mode hub consumes real PrusaSlicer measurements without a bespoke bridge.
+ * Code Mode client consumes the same real PrusaSlicer measurements.
  *
  * @module
  */

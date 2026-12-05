@@ -41,7 +41,7 @@ export function createSlicerServer(
     instructions:
       "FDM slicing estimation via PrusaSlicer. Supply an admitted .stl path and a " +
       "PrusaSlicer INI profile; receive print-time and material-consumption " +
-      "measurements from the real G-code. No prices — pricing is downstream (erpnext).",
+      "measurements from the real G-code. No prices are computed.",
     logger: options.logger ??
       ((message) => console.error(`[mcp-prusaslicer] ${message}`)),
   });
