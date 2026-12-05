@@ -57,10 +57,34 @@ export const SLICING_PROFILE_WIDGET = {
   supportedWidths: [320, 440, 640],
 } as const satisfies SlicerWidgetSpec;
 
+/** Chart: interactive 2D layer-by-layer G-code extrusion cross-section viewer. */
+export const LAYER_TOOLPATH_WIDGET = {
+  key: "layer-toolpath",
+  uri: "ui://mcp-prusaslicer/layer-toolpath",
+  kind: "chart",
+  title: "Layer toolpath",
+  description:
+    "Interactive 2D layer cross-section viewer with Z-height slider and feature toggles.",
+  supportedWidths: [360, 520, 740],
+} as const satisfies SlicerWidgetSpec;
+
+/** Chart: stacked feature overhead bars, Z-height layer profile, and breakdown table. */
+export const PRINT_BREAKDOWN_WIDGET = {
+  key: "print-breakdown",
+  uri: "ui://mcp-prusaslicer/print-breakdown",
+  kind: "chart",
+  title: "Feature & Z-profile",
+  description:
+    "Time and filament distribution by extrusion feature with Z-height layer profile.",
+  supportedWidths: [360, 520, 740],
+} as const satisfies SlicerWidgetSpec;
+
 /** Every widget, in the order a board should offer them. */
 export const SLICER_WIDGETS = [
   PRINT_ESTIMATE_WIDGET,
   SLICING_PROFILE_WIDGET,
+  LAYER_TOOLPATH_WIDGET,
+  PRINT_BREAKDOWN_WIDGET,
 ] as const;
 
 /** Widget shown by tools and by `run_snippet` that do not name a more specific one. */

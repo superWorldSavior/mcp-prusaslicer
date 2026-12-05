@@ -10,7 +10,28 @@
  * @module
  */
 
+import type {
+  GcodeAnalysis,
+  GcodeBoundingBoxMm,
+  GcodeFeatureBreakdownItem,
+  GcodeFeatureCategory,
+  GcodeLayerPath,
+  GcodeLayerProfilePoint,
+  GcodeSampleLayer,
+} from "../../../../api/gcode-analysis.ts";
+
 type Rec = Record<string, unknown>;
+
+const VALID_FEATURE_CATEGORIES: ReadonlySet<string> = new Set<GcodeFeatureCategory>([
+  "external-perimeter",
+  "perimeter",
+  "infill",
+  "solid-infill",
+  "support",
+  "bridge",
+  "skirt-brim",
+  "travel",
+]);
 
 /** An input file the slicer consumed, as the server attested it. */
 export interface ArtifactRun {
@@ -46,6 +67,8 @@ export interface SliceRun {
   readonly notChecked: readonly string[];
   readonly stl: ArtifactRun | undefined;
   readonly profile: ArtifactRun | undefined;
+  /** Optional bounded G-code telemetry when toolpaths were parsed from emitted G-code. */
+  readonly gcodeAnalysis: GcodeAnalysis | undefined;
 }
 
 export type DisplayState<TData> =
@@ -158,6 +181,174 @@ function parseConfig(value: unknown): Record<string, string | null> {
   return config;
 }
 
+function parseCategory(value: unknown): GcodeFeatureCategory | undefined {
+  return typeof value === "string" && VALID_FEATURE_CATEGORIES.has(value)
+    ? value as GcodeFeatureCategory
+    : undefined;
+}
+
+function parseBoundingBox(value: unknown): GcodeBoundingBoxMm | undefined {
+  if (!isRecord(value)) return undefined;
+  const minX = num(value, "minX");
+  const maxX = num(value, "maxX");
+  const minY = num(value, "minY");
+  const maxY = num(value, "maxY");
+  const minZ = num(value, "minZ");
+  const maxZ = num(value, "maxZ");
+  if (
+    minX === undefined || maxX === undefined || minY === undefined ||
+    maxY === undefined || minZ === undefined || maxZ === undefined
+  ) {
+    return undefined;
+  }
+  return { minX, maxX, minY, maxY, minZ, maxZ };
+}
+
+function parseFeatureBreakdown(value: unknown): GcodeFeatureBreakdownItem[] {
+  if (!Array.isArray(value)) return [];
+  const items: GcodeFeatureBreakdownItem[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const type = text(entry, "type");
+    const category = parseCategory(entry.category);
+    const filamentMm = num(entry, "filamentMm");
+    const filamentSharePct = num(entry, "filamentSharePct");
+    const estimatedTimeS = num(entry, "estimatedTimeS");
+    const timeSharePct = num(entry, "timeSharePct");
+    const moveCount = num(entry, "moveCount");
+    if (
+      type === undefined || category === undefined || filamentMm === undefined ||
+      filamentSharePct === undefined || estimatedTimeS === undefined ||
+      timeSharePct === undefined || moveCount === undefined
+    ) {
+      continue;
+    }
+    items.push({
+      type,
+      category,
+      filamentMm,
+      filamentSharePct,
+      estimatedTimeS,
+      timeSharePct,
+      moveCount,
+    });
+  }
+  return items;
+}
+
+function parseLayerProfile(value: unknown): GcodeLayerProfilePoint[] {
+  if (!Array.isArray(value)) return [];
+  const points: GcodeLayerProfilePoint[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const index = num(entry, "index");
+    const zMm = num(entry, "zMm");
+    const heightMm = num(entry, "heightMm");
+    const filamentMm = num(entry, "filamentMm");
+    const estimatedTimeS = num(entry, "estimatedTimeS");
+    const supportFilamentMm = num(entry, "supportFilamentMm") ?? 0;
+    if (
+      index === undefined || zMm === undefined || heightMm === undefined ||
+      filamentMm === undefined || estimatedTimeS === undefined
+    ) {
+      continue;
+    }
+    points.push({
+      index,
+      zMm,
+      heightMm,
+      filamentMm,
+      estimatedTimeS,
+      supportFilamentMm,
+    });
+  }
+  return points;
+}
+
+function parseLayerPaths(value: unknown): GcodeLayerPath[] {
+  if (!Array.isArray(value)) return [];
+  const paths: GcodeLayerPath[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const category = parseCategory(entry.category);
+    if (category === undefined || !Array.isArray(entry.points)) continue;
+    const points: [number, number][] = [];
+    for (const pt of entry.points) {
+      if (
+        Array.isArray(pt) && pt.length >= 2 &&
+        typeof pt[0] === "number" && Number.isFinite(pt[0]) &&
+        typeof pt[1] === "number" && Number.isFinite(pt[1])
+      ) {
+        points.push([pt[0], pt[1]]);
+      }
+    }
+    if (points.length >= 2) {
+      paths.push({ category, points });
+    }
+  }
+  return paths;
+}
+
+function parseSampleLayers(value: unknown): GcodeSampleLayer[] {
+  if (!Array.isArray(value)) return [];
+  const layers: GcodeSampleLayer[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry)) continue;
+    const index = num(entry, "index");
+    const zMm = num(entry, "zMm");
+    const heightMm = num(entry, "heightMm");
+    const filamentMm = num(entry, "filamentMm");
+    const estimatedTimeS = num(entry, "estimatedTimeS");
+    if (
+      index === undefined || zMm === undefined || heightMm === undefined ||
+      filamentMm === undefined || estimatedTimeS === undefined
+    ) {
+      continue;
+    }
+    layers.push({
+      index,
+      zMm,
+      heightMm,
+      filamentMm,
+      estimatedTimeS,
+      hasSupport: entry.hasSupport === true,
+      hasBridge: entry.hasBridge === true,
+      paths: parseLayerPaths(entry.paths),
+    });
+  }
+  return layers;
+}
+
+function parseGcodeAnalysis(value: unknown): GcodeAnalysis | undefined {
+  if (!isRecord(value)) return undefined;
+  const layerCount = num(value, "layerCount");
+  const maxZMm = num(value, "maxZMm");
+  const boundingBoxMm = parseBoundingBox(value.boundingBoxMm);
+  if (
+    layerCount === undefined || layerCount < 1 || maxZMm === undefined ||
+    boundingBoxMm === undefined
+  ) {
+    return undefined;
+  }
+  const featureBreakdown = parseFeatureBreakdown(value.featureBreakdown);
+  const layerProfile = parseLayerProfile(value.layerProfile);
+  const sampleLayers = parseSampleLayers(value.sampleLayers);
+  if (
+    featureBreakdown.length === 0 && layerProfile.length === 0 &&
+    sampleLayers.length === 0
+  ) {
+    return undefined;
+  }
+  return {
+    layerCount,
+    maxZMm,
+    boundingBoxMm,
+    featureBreakdown,
+    layerProfile,
+    sampleLayers,
+  };
+}
+
 /** Parse a (possibly snippet-wrapped) estimate; `undefined` when it carries no measurement. */
 export function runFromStructured(structured: Rec): SliceRun | undefined {
   const source = unwrapSnippetValue(structured);
@@ -189,9 +380,11 @@ export function runFromStructured(structured: Rec): SliceRun | undefined {
       : [],
     stl: parseArtifact(source.stl_artifact),
     profile: parseArtifact(source.profile_artifact),
+    gcodeAnalysis: parseGcodeAnalysis(source.gcodeAnalysis ?? source.gcode_analysis),
   };
   const measured = run.printTimeS !== undefined || run.filamentLengthMm !== undefined ||
-    run.filamentVolumeMm3 !== undefined || run.filamentMassG !== undefined;
+    run.filamentVolumeMm3 !== undefined || run.filamentMassG !== undefined ||
+    run.gcodeAnalysis !== undefined;
   return measured || Object.keys(run.config).length > 0 ? run : undefined;
 }
 

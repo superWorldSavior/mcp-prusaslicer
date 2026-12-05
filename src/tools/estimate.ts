@@ -21,10 +21,12 @@
  *   effective_config_sha256 — SHA-256 of the emitted prusaslicer_config block
  *   effective_config_summary — bounded raw projection tied to that same hash
  *   overrides_applied   — caller-provided print overrides that were forwarded
+ *   gcodeAnalysis       — optional bounded telemetry (feature shares, Z-profile, 2D layers)
  *   stl_artifact        — attestation of the STL consumed
  *   profile_artifact    — attestation of the INI profile consumed
  */
 
+import { GCODE_FEATURE_CATEGORIES } from "../api/gcode-analysis.ts";
 import {
   InputArtifactError,
   snapshotIniArtifact,
@@ -268,6 +270,136 @@ const OUTPUT_SCHEMA: Record<string, unknown> = {
         source_path: { type: "string" },
       },
     },
+    gcodeAnalysis: {
+      type: "object",
+      additionalProperties: false,
+      description:
+        "Optional bounded G-code telemetry parsed directly from the emitted toolpath: " +
+        "layer counts, part bounding box, per-feature filament/time breakdown, Z-height " +
+        "layer profile, and decimated 2D cross-section polylines.",
+      required: [
+        "layerCount",
+        "maxZMm",
+        "boundingBoxMm",
+        "featureBreakdown",
+        "layerProfile",
+        "sampleLayers",
+      ],
+      properties: {
+        layerCount: { type: "integer", minimum: 1 },
+        maxZMm: { type: "number" },
+        boundingBoxMm: {
+          type: "object",
+          additionalProperties: false,
+          required: ["minX", "maxX", "minY", "maxY", "minZ", "maxZ"],
+          properties: {
+            minX: { type: "number" },
+            maxX: { type: "number" },
+            minY: { type: "number" },
+            maxY: { type: "number" },
+            minZ: { type: "number" },
+            maxZ: { type: "number" },
+          },
+        },
+        featureBreakdown: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "type",
+              "category",
+              "filamentMm",
+              "filamentSharePct",
+              "estimatedTimeS",
+              "timeSharePct",
+              "moveCount",
+            ],
+            properties: {
+              type: { type: "string" },
+              category: { type: "string", enum: [...GCODE_FEATURE_CATEGORIES] },
+              filamentMm: { type: "number" },
+              filamentSharePct: { type: "number" },
+              estimatedTimeS: { type: "number" },
+              timeSharePct: { type: "number" },
+              moveCount: { type: "integer", minimum: 0 },
+            },
+          },
+        },
+        layerProfile: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "index",
+              "zMm",
+              "heightMm",
+              "filamentMm",
+              "estimatedTimeS",
+              "supportFilamentMm",
+            ],
+            properties: {
+              index: { type: "integer", minimum: 1 },
+              zMm: { type: "number" },
+              heightMm: { type: "number" },
+              filamentMm: { type: "number" },
+              estimatedTimeS: { type: "number" },
+              supportFilamentMm: { type: "number" },
+            },
+          },
+        },
+        sampleLayers: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "index",
+              "zMm",
+              "heightMm",
+              "filamentMm",
+              "estimatedTimeS",
+              "hasSupport",
+              "hasBridge",
+              "paths",
+            ],
+            properties: {
+              index: { type: "integer", minimum: 1 },
+              zMm: { type: "number" },
+              heightMm: { type: "number" },
+              filamentMm: { type: "number" },
+              estimatedTimeS: { type: "number" },
+              hasSupport: { type: "boolean" },
+              hasBridge: { type: "boolean" },
+              paths: {
+                type: "array",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["category", "points"],
+                  properties: {
+                    category: {
+                      type: "string",
+                      enum: [...GCODE_FEATURE_CATEGORIES],
+                    },
+                    points: {
+                      type: "array",
+                      items: {
+                        type: "array",
+                        minItems: 2,
+                        maxItems: 2,
+                        items: { type: "number" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
 };
 
@@ -403,6 +535,10 @@ const estimateFffTool: SlicerTool = {
       // Conditionally include mass (absent ≠ null).
       if (result.filament_mass_g !== null) {
         structuredContent["filament_mass_g"] = result.filament_mass_g;
+      }
+      // Conditionally include bounded G-code telemetry when toolpaths were parsed.
+      if (result.gcodeAnalysis !== undefined) {
+        structuredContent["gcodeAnalysis"] = result.gcodeAnalysis;
       }
 
       const massPart = result.filament_mass_g !== null

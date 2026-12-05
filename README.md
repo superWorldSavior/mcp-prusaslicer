@@ -17,6 +17,31 @@ This is a slicing estimate, not printer telemetry or a price quote. It complemen
 and [`mcp-calculix`](https://github.com/superWorldSavior/mcp-calculix), which performs
 FEA.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/print-estimate.png" alt="Print time and filament use of a bracket" width="100%"><br>
+      <sub><b>print-estimate</b> — print time, filament length, volume and mass</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/slicing-profile.png" alt="Effective slicing parameters read back from the G-code" width="100%"><br>
+      <sub><b>slicing-profile</b> — effective settings emitted by PrusaSlicer, overrides marked</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/layer-toolpath.png" alt="Interactive 2D layer-by-layer G-code toolpath cross-section viewer" width="100%"><br>
+      <sub><b>layer-toolpath</b> — 2D extrusion cross-sections with Z-height scrubber, support/bridge markers and feature toggles</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/print-breakdown.png" alt="Feature overhead distribution, Z-height layer profile and breakdown table" width="100%"><br>
+      <sub><b>print-breakdown</b> — time and filament share by extrusion feature, Z-height layer profile and breakdown table</sub>
+    </td>
+  </tr>
+</table>
+
 ## Widgets
 
 Results are shown as small, individual MCP App widgets, one reading each, never a
@@ -24,19 +49,24 @@ dashboard. Each widget is its own `ui://mcp-prusaslicer/<widget>` resource and a
 the width its host grants (a Compose board snaps its resize handle between
 `supportedWidths`; a standalone host gets the widest).
 
-| Widget (`ui://mcp-prusaslicer/…`) | Kind  | Shows                                                          | `supportedWidths` |
-| --------------------------------- | ----- | -------------------------------------------------------------- | ----------------- |
-| `print-estimate`                  | stat  | Print time with 1 to 3 filament numbers (mass, length, volume) | 280, 380, 520     |
-| `slicing-profile`                 | table | Effective slicing parameters read back from the G-code         | 320, 440, 640     |
+| Widget (`ui://mcp-prusaslicer/…`) | Kind  | Shows                                                                          | `supportedWidths` |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------ | ----------------- |
+| `print-estimate`                  | stat  | Print time with 1 to 3 filament numbers (mass, length, volume)                 | 280, 380, 520     |
+| `slicing-profile`                 | table | Effective slicing parameters read back from the G-code                         | 320, 440, 640     |
+| `layer-toolpath`                  | chart | Interactive 2D layer cross-sections with Z-height scrubber and feature toggles | 360, 520, 740     |
+| `print-breakdown`                 | chart | Feature time/filament distribution, Z-height layer profile and breakdown table | 360, 520, 740     |
 
-Smallest width: the essential (print time and one number; 4 parameters). Middle: the
-usual reading (8 parameters, units, override markers). Largest: the full detail of that
-one thing (silent-mode time, overrides, not-checked list; all 14 parameters with their
-PrusaSlicer key) with a provenance footer (engine, G-code, STL, profile and config
-SHA-256). `prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` by
-default; a board selects the other widget for the same result by resource URI. Mass is
-shown only when the slicer reported it. `SLICER_WIDGETS` (exported from `mod.ts`) lists
-URIs, kinds and `supportedWidths` for a board to read:
+Smallest width (`sm`): the essential reading (print time and one number; 4 parameters; 2
+KPIs and compact Z-scrubber; single time bar and compact Z-profile). Middle (`md`): the
+usual reading (8 parameters with override markers; 3 KPIs and full scrubber shortcuts;
+dual time/filament bars and companion sparkline). Largest (`lg`): the full detail of
+that one thing (silent-mode time, overrides, not-checked list; all 14 parameters with
+their PrusaSlicer key; full 4-KPI strip and Moves column) with a provenance footer
+(engine, G-code, STL, profile and config SHA-256). `prusaslicer_estimate_fff` and
+`run_snippet` advertise `print-estimate` by default and declare all four views via
+`_meta["io.mcpview/views"]` so a Compose board can switch between them on the same
+result. Mass is shown only when the slicer reported it. `SLICER_WIDGETS` (exported from
+`mod.ts`) lists URIs, kinds and `supportedWidths` for a board to read:
 
 ```ts
 import { SLICER_WIDGETS } from "jsr:@casys/mcp-prusaslicer";
@@ -193,6 +223,7 @@ pinned engine version.
 | `overrides_applied`        | yes            | Caller-provided print overrides that were forwarded; `{}` when none were supplied            |
 | `stl_artifact`             | yes            | `{ sha256, bytes, source_path }` for the exact STL snapshot consumed                         |
 | `profile_artifact`         | yes            | `{ sha256, bytes, source_path }` for the exact INI snapshot consumed                         |
+| `gcode_analysis`           | no             | Bounded G-code telemetry (bounding box, per-feature breakdown, Z-profile and sampled layers) |
 | `not_checked`              | yes            | Explicit limits of the result                                                                |
 
 The mass value is PrusaSlicer's G-code statistic. The server does not recompute mass as

@@ -5,12 +5,13 @@ import type { ComponentChildren } from "preact";
 import type { SlicerWidgetSpec } from "../../../../widgets.ts";
 import { type WidgetSize, widgetSize } from "../model/size.ts";
 import type { WidgetProps } from "./app.ts";
+import { type ComposeBridge, ComposeSync } from "./compose.tsx";
 
 export interface WidgetFrameProps {
   readonly spec: SlicerWidgetSpec;
   readonly context: WidgetProps["context"];
-  /** Receives the size judged from the granted width; return the widget body. */
-  readonly children: (size: WidgetSize) => ComponentChildren;
+  /** Receives the size judged from the granted width and the compose sync bridge. */
+  readonly children: (size: WidgetSize, compose: ComposeBridge) => ComponentChildren;
 }
 
 /**
@@ -24,28 +25,39 @@ export function WidgetFrame({ spec, context, children }: WidgetFrameProps) {
   );
   const size = widgetSize(width, spec.supportedWidths);
   return (
-    <div
-      ref={ref}
-      class="slicer-widget"
-      data-widget={spec.key}
-      data-kind={spec.kind}
-      data-size={size}
-      data-layout={layout}
-      style={boundsStyle}
-    >
-      {children(size)}
-    </div>
+    <ComposeSync>
+      {(compose) => (
+        <div
+          ref={ref}
+          class="slicer-widget"
+          data-widget={spec.key}
+          data-kind={spec.kind}
+          data-size={size}
+          data-layout={layout}
+          style={boundsStyle}
+        >
+          {children(size, compose)}
+        </div>
+      )}
+    </ComposeSync>
   );
 }
 
-/** Small caption naming the single reading and its source. */
+/** Small caption naming the single reading, its source, and optional compact actions. */
 export function WidgetCaption(
-  { spec, detail }: { readonly spec: SlicerWidgetSpec; readonly detail?: string },
+  { spec, detail, actions }: {
+    readonly spec: SlicerWidgetSpec;
+    readonly detail?: string;
+    readonly actions?: ComponentChildren;
+  },
 ) {
   return (
-    <p class="slicer-widget-caption">
+    <div class="slicer-widget-caption">
       <span>PrusaSlicer · {spec.title}</span>
-      {detail && <span class="slicer-widget-caption-detail">{detail}</span>}
-    </p>
+      <span class="slicer-widget-caption-right">
+        {detail && <span class="slicer-widget-caption-detail">{detail}</span>}
+        {actions}
+      </span>
+    </div>
   );
 }

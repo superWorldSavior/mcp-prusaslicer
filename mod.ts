@@ -10,6 +10,8 @@ export { createSlicerServer } from "./server.ts";
 export type { CreateSlicerServerOptions, SlicerServerRuntime } from "./server.ts";
 
 export {
+  LAYER_TOOLPATH_WIDGET,
+  PRINT_BREAKDOWN_WIDGET,
   PRINT_ESTIMATE_WIDGET,
   SLICER_DEFAULT_WIDGET,
   SLICER_WIDGETS,
@@ -26,7 +28,24 @@ export type {
   SlicerTool,
   SlicerToolCategory,
   SlicerToolHandler,
+  WithOptionalGcodeAnalysis,
 } from "./src/tools/types.ts";
+export {
+  analyzeGcode,
+  classifyGcodeFeatureType,
+  GCODE_FEATURE_CATEGORIES,
+  GCODE_FEATURE_LABELS,
+} from "./src/api/gcode-analysis.ts";
+export type {
+  AnalyzeGcodeOptions,
+  GcodeAnalysis,
+  GcodeBoundingBoxMm,
+  GcodeFeatureBreakdownItem,
+  GcodeFeatureCategory,
+  GcodeLayerPath,
+  GcodeLayerProfilePoint,
+  GcodeSampleLayer,
+} from "./src/api/gcode-analysis.ts";
 export {
   parseGcodeStats,
   parsePrusaTime,

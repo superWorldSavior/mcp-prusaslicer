@@ -178,4 +178,8 @@ Deno.test("declaredViews only advertises registered widgets", () => {
   assertEquals(declaredViews(["slicing-profile"]).map((v) => v.name), [
     "slicing-profile",
   ]);
+  assertEquals(
+    declaredViews().map((v) => v.name),
+    ["print-estimate", "slicing-profile", "layer-toolpath", "print-breakdown"],
+  );
 });
