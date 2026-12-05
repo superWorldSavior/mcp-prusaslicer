@@ -2,7 +2,7 @@
 
 [![JSR](https://jsr.io/badges/@casys/mcp-prusaslicer)](https://jsr.io/@casys/mcp-prusaslicer)
 [![npm](https://img.shields.io/npm/v/@casys/mcp-prusaslicer?logo=npm&color=cb3837)](https://www.npmjs.com/package/@casys/mcp-prusaslicer)
-[![CI](https://github.com/superWorldSavior/mcp-prusaslicer/actions/workflows/ci.yml/badge.svg)](https://github.com/superWorldSavior/mcp-prusaslicer/actions/workflows/ci.yml)
+[![CI](https://github.com/vidimus-dev/mcp-prusaslicer/actions/workflows/ci.yml/badge.svg)](https://github.com/vidimus-dev/mcp-prusaslicer/actions/workflows/ci.yml)
 [![MCP](https://img.shields.io/badge/MCP-server-1f6feb?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -112,7 +112,7 @@ profile read-only:
         "-i",
         "-v",
         "/path/to/parts:/data:ro",
-        "ghcr.io/superworldsavior/mcp-prusaslicer:latest",
+        "ghcr.io/vidimus-dev/mcp-prusaslicer:latest",
         "stdio"
       ]
     }
@@ -133,7 +133,7 @@ HTTP: without `--stdio` the server runs as stateless Streamable HTTP on `/mcp`, 
 deno task serve                      # from a checkout, port 3022
 deno run -A jsr:@casys/mcp-prusaslicer@0.6.1/server --port=3022
 docker run --rm -p 127.0.0.1:3022:3022 -v "$PWD/tests/fixtures:/data:ro" \
-  ghcr.io/superworldsavior/mcp-prusaslicer:latest http
+  ghcr.io/vidimus-dev/mcp-prusaslicer:latest http
 ```
 
 Check that it is up with a `tools/list` call:
