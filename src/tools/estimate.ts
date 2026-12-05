@@ -7,7 +7,7 @@
  * The profile_ini_path supplies the base print configuration. Explicit tool
  * overrides, when present, are forwarded after the profile is loaded.
  * The server embeds no production profile knowledge.
- * No prices — pricing is downstream (erpnext).
+ * No prices: the tool measures, it does not quote.
  *
  * Output contract:
  *   print_time_s        — normal-mode estimate in seconds
@@ -408,8 +408,7 @@ const estimateFffTool: SlicerTool = {
   description:
     "Slice an STL with a caller-supplied PrusaSlicer INI profile and return estimated" +
     " print time and material consumption from the real G-code stats. The tool measures —" +
-    " it does not price. Pricing (filament cost, machine time) is handled downstream by" +
-    " erpnext. The profile_ini_path supplies the caller-owned base configuration; optional" +
+    " it does not price (no filament cost, machine rate or quote). The profile_ini_path supplies the caller-owned base configuration; optional" +
     " tool arguments override layer height, infill, or filament density. The server" +
     " embeds no production profile. It accepts only admitted ASCII or binary STL inputs," +
     " then returns an attested, bounded effective-config summary read from the emitted" +
