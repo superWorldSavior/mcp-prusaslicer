@@ -56,18 +56,17 @@ the width its host grants (a Compose board snaps its resize handle between
 | `layer-toolpath`                  | chart | Interactive 2D layer cross-sections with Z-height scrubber and feature toggles | 360, 520, 740     |
 | `print-breakdown`                 | chart | Feature time/filament distribution, Z-height layer profile and breakdown table | 360, 520, 740     |
 
-Smallest width (`sm`): the essential reading (print time and one number; 4 parameters;
-2 KPIs and compact Z-scrubber; single time bar and compact Z-profile). Middle (`md`):
-the usual reading (8 parameters with override markers; 3 KPIs and full scrubber
-shortcuts; dual time/filament bars and companion sparkline). Largest (`lg`): the full
-detail of that one thing (silent-mode time, overrides, not-checked list; all 14
-parameters with their PrusaSlicer key; full 4-KPI strip and Moves column) with a
-provenance footer (engine, G-code, STL, profile and config SHA-256).
-`prusaslicer_estimate_fff` and `run_snippet` advertise `print-estimate` by default and
-declare all four views via `_meta["io.mcpview/views"]` so a Compose board can switch
-between them on the same result. Mass is shown only when the slicer reported it.
-`SLICER_WIDGETS` (exported from `mod.ts`) lists URIs, kinds and `supportedWidths` for a
-board to read:
+Smallest width (`sm`): the essential reading (print time and one number; 4 parameters; 2
+KPIs and compact Z-scrubber; single time bar and compact Z-profile). Middle (`md`): the
+usual reading (8 parameters with override markers; 3 KPIs and full scrubber shortcuts;
+dual time/filament bars and companion sparkline). Largest (`lg`): the full detail of
+that one thing (silent-mode time, overrides, not-checked list; all 14 parameters with
+their PrusaSlicer key; full 4-KPI strip and Moves column) with a provenance footer
+(engine, G-code, STL, profile and config SHA-256). `prusaslicer_estimate_fff` and
+`run_snippet` advertise `print-estimate` by default and declare all four views via
+`_meta["io.mcpview/views"]` so a Compose board can switch between them on the same
+result. Mass is shown only when the slicer reported it. `SLICER_WIDGETS` (exported from
+`mod.ts`) lists URIs, kinds and `supportedWidths` for a board to read:
 
 ```ts
 import { SLICER_WIDGETS } from "jsr:@casys/mcp-prusaslicer";
