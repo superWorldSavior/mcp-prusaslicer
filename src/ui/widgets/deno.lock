@@ -1,10 +1,13 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@mcpview/components@0.16.0": "0.16.0",
+    "jsr:@mcpview/components@0.17.0": "0.17.0",
     "jsr:@mcpview/contracts@~0.2.1": "0.2.1",
     "jsr:@mcpview/view@~0.11.1": "0.11.5",
+    "jsr:@std/assert@1.0.14": "1.0.14",
+    "jsr:@std/internal@^1.0.10": "1.0.14",
     "jsr:@std/path@1.1.0": "1.1.0",
+    "jsr:@std/path@^1.1.0": "1.1.0",
     "npm:@modelcontextprotocol/client@^2.3.1": "2.4.0",
     "npm:@modelcontextprotocol/ext-apps@^2.0.3": "2.0.4_@modelcontextprotocol+client@2.4.0_@modelcontextprotocol+core@2.4.0_zod@4.6.7",
     "npm:acorn@^8.19.0": "8.19.0",
@@ -13,11 +16,12 @@
     "npm:zod@^4.2.0": "4.6.7"
   },
   "jsr": {
-    "@mcpview/components@0.16.0": {
-      "integrity": "82779d181eb5bb223d37a2c8b241fe14b87cffee06094d553249082ddd5dbb0f",
+    "@mcpview/components@0.17.0": {
+      "integrity": "afbd0148714741026ae65c186984e7668f8a7b7199941e6b51d532bd06e4f169",
       "dependencies": [
         "jsr:@mcpview/contracts",
         "jsr:@mcpview/view",
+        "jsr:@std/path@^1.1.0",
         "npm:acorn",
         "npm:preact@^10.28.3"
       ]
@@ -33,6 +37,15 @@
         "npm:@modelcontextprotocol/ext-apps",
         "npm:zod"
       ]
+    },
+    "@std/assert@1.0.14": {
+      "integrity": "68d0d4a43b365abc927f45a9b85c639ea18a9fab96ad92281e493e4ed84abaa4",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
     },
     "@std/path@1.1.0": {
       "integrity": "ddc94f8e3c275627281cbc23341df6b8bcc874d70374f75fec2533521e3d6886"
@@ -127,7 +140,7 @@
   },
   "workspace": {
     "dependencies": [
-      "jsr:@mcpview/components@0.16.0",
+      "jsr:@mcpview/components@0.17.0",
       "jsr:@std/assert@1.0.14",
       "jsr:@std/path@1.1.0",
       "npm:preact@10.28.3"

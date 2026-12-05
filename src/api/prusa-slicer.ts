@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { analyzeGcode, type GcodeAnalysis } from "./gcode-analysis.ts";
 import { isNotFound, type ProcessResult, runProcess } from "../platform.ts";
 /**
  * Bridge to the PrusaSlicer CLI.
@@ -118,6 +119,12 @@ export interface GcodeStats {
    * effective_config_sha256 so consumers can bind the projection to its source.
    */
   effective_config_summary: EffectiveConfigSummary;
+  /**
+   * Optional bounded G-code telemetry (feature breakdown, Z-height profile, and
+   * decimated 2D layer cross-sections). Absent when the G-code contains no
+   * extrusion toolpaths (e.g. truncated or metadata-only fixtures).
+   */
+  gcodeAnalysis?: GcodeAnalysis;
 }
 
 const EFFECTIVE_CONFIG_SUMMARY_KEYS = [
@@ -496,6 +503,8 @@ export async function parseGcodeStats(gcode: string): Promise<GcodeStats> {
     );
   }
 
+  const gcodeAnalysis = analyzeGcode(gcode);
+
   return {
     filament_length_mm,
     filament_volume_mm3,
@@ -507,5 +516,6 @@ export async function parseGcodeStats(gcode: string): Promise<GcodeStats> {
     engine_version: engine.version,
     effective_config_sha256,
     effective_config_summary,
+    ...(gcodeAnalysis !== undefined ? { gcodeAnalysis } : {}),
   };
 }

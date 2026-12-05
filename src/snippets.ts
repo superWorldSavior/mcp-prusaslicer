@@ -37,7 +37,8 @@ function failure(code: string, message: string): Record<string, unknown> {
 
 /**
  * Tool handlers return an MCP envelope (`{ content, structuredContent }`);
- * a snippet must return the measurement itself, so unwrap the envelope.
+ * a snippet must return the measurement itself (including optional `gcodeAnalysis`
+ * telemetry when parsed from emitted G-code), so unwrap the envelope.
  */
 export function snippetValue(result: unknown): unknown {
   if (
@@ -49,10 +50,18 @@ export function snippetValue(result: unknown): unknown {
   return result;
 }
 
+/** Whether a snippet value carries parsed `gcodeAnalysis` telemetry. */
+export function snippetHasGcodeAnalysis(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  const candidate = (value as { gcodeAnalysis?: unknown }).gcodeAnalysis;
+  return candidate !== null && typeof candidate === "object";
+}
+
 /**
  * Register `list_snippets` / `run_snippet` replaying each tool handler. Every successful run
- * declares in `_meta["io.mcpview/views"]` the widgets able to render its result, so a board
- * can show one snippet result in several widgets (`api.panel(id, { view })`);
+ * declares in `_meta["io.mcpview/views"]` the widgets able to render its result
+ * (`print-estimate`, `slicing-profile`, `layer-toolpath`, `print-breakdown`), so a board
+ * can show one snippet result across multiple synchronized widgets (`api.panel(id, { view })`);
  * `runResourceUri` stays the default widget.
  */
 export function registerSlicerSnippets(
@@ -84,6 +93,7 @@ export function registerSlicerSnippets(
               ...(runResourceUri ? { ui: { resourceUri: runResourceUri } } : {}),
               "io.casys/provenance": "verified-solver",
               "io.casys/engine": "mcp-prusaslicer/prusa-slicer",
+              "io.casys/hasGcodeAnalysis": snippetHasGcodeAnalysis(value),
             },
           };
         } catch (error) {
